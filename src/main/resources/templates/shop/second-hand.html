@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop-layout :: head('Second-hand products')}"></head>
+<body>
+<div th:replace="~{fragments/shop-layout :: navbar('second-hand')}"></div>
+<main class="container py-4 py-lg-5">
+    <header class="mb-4">
+        <p class="section-kicker mb-1">One of a kind</p>
+        <h1 class="section-title mb-2">Second-hand slingshots</h1>
+        <p class="text-secondary mb-0">Shop carefully described pre-owned items at a fixed price.</p>
+    </header>
+    <form th:action="@{/second-hand}" method="get" class="card-dark p-3 p-lg-4 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-6 col-lg-3">
+                <label for="categoryId" class="form-label">Category</label>
+                <select id="categoryId" name="categoryId" class="form-select form-select-dark">
+                    <option value="">All categories</option>
+                    <option th:each="category : ${categories}" th:value="${category.id}"
+                            th:text="${category.name}" th:selected="${categoryId == category.id}"></option>
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label for="grade" class="form-label">Condition</label>
+                <select id="grade" name="grade" class="form-select form-select-dark">
+                    <option value="">Any</option>
+                    <option th:each="item : ${grades}" th:value="${item}"
+                            th:text="${#strings.replace(item.name(), '_', ' ')}"
+                            th:selected="${grade == item}"></option>
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label for="minPrice" class="form-label">Min price</label>
+                <input id="minPrice" name="minPrice" type="number" min="0" step="0.01"
+                       class="form-control form-control-dark" th:value="${minPrice}">
+            </div>
+            <div class="col-6 col-lg-2">
+                <label for="maxPrice" class="form-label">Max price</label>
+                <input id="maxPrice" name="maxPrice" type="number" min="0" step="0.01"
+                       class="form-control form-control-dark" th:value="${maxPrice}">
+            </div>
+            <div class="col-8 col-lg-2">
+                <label for="sort" class="form-label">Sort</label>
+                <select id="sort" name="sort" class="form-select form-select-dark">
+                    <option value="newest" th:selected="${sort == 'newest'}">Newest</option>
+                    <option value="price-low" th:selected="${sort == 'price-low'}">Price: low to high</option>
+                    <option value="price-high" th:selected="${sort == 'price-high'}">Price: high to low</option>
+                    <option value="name" th:selected="${sort == 'name'}">Name</option>
+                </select>
+            </div>
+            <div class="col-4 col-lg-1">
+                <button type="submit" class="btn btn-gold w-100">Apply</button>
+            </div>
+        </div>
+    </form>
+    <p class="text-secondary mb-3"><span th:text="${products.totalElements}">0</span> products</p>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
+        <article class="col" th:each="product : ${products.content}">
+            <a class="auction-card h-100" th:href="@{/second-hand/{id}(id=${product.productId})}">
+                <div class="auction-card-image">
+                    <img th:if="${product.imageUrl != null}" th:src="${product.imageUrl}"
+                         th:alt="${product.name}" loading="lazy">
+                    <div th:unless="${product.imageUrl != null}" class="auction-image-placeholder">
+                        <i class="fa-solid fa-recycle" aria-hidden="true"></i>
+                    </div>
+                    <span class="badge auction-grade"
+                          th:text="${#strings.replace(product.conditionGrade.name(), '_', ' ')}">GOOD</span>
+                </div>
+                <div class="auction-card-body">
+                    <span class="auction-category" th:text="${product.categoryName}">Category</span>
+                    <h2 class="h6 mt-1 mb-2" th:text="${product.name}">Product</h2>
+                    <strong class="auction-price">$<span th:text="${#numbers.formatDecimal(product.sellingPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
+                    <span class="small text-secondary d-block mt-1">One available</span>
+                </div>
+            </a>
+        </article>
+        <div class="col-12" th:if="${products.empty}">
+            <div class="empty-shop-state text-center py-5">
+                <i class="fa-solid fa-recycle mb-3"></i>
+                <h2 class="h5">No second-hand products found</h2>
+                <p class="text-secondary mb-0">Try different filters or check again later.</p>
+            </div>
+        </div>
+    </div>
+    <nav th:if="${products.totalPages > 1}" class="mt-4" aria-label="Second-hand product pages">
+        <ul class="pagination justify-content-center flex-wrap">
+            <li class="page-item" th:classappend="${!products.hasPrevious()} ? 'disabled'">
+                <a class="page-link" th:href="@{/second-hand(page=${products.number - 1},categoryId=${categoryId},grade=${grade},minPrice=${minPrice},maxPrice=${maxPrice},sort=${sort})}">Previous</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, products.totalPages - 1)}"
+                th:classappend="${i == products.number} ? 'active'">
+                <a class="page-link" th:text="${i + 1}"
+                   th:href="@{/second-hand(page=${i},categoryId=${categoryId},grade=${grade},minPrice=${minPrice},maxPrice=${maxPrice},sort=${sort})}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${!products.hasNext()} ? 'disabled'">
+                <a class="page-link" th:href="@{/second-hand(page=${products.number + 1},categoryId=${categoryId},grade=${grade},minPrice=${minPrice},maxPrice=${maxPrice},sort=${sort})}">Next</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+<div th:replace="~{fragments/shop-layout :: footer}"></div>
+<div th:replace="~{fragments/shop-layout :: contactFloat}"></div>
+<th:block th:replace="~{fragments/shop-layout :: scripts}"></th:block>
+</body>
+</html>

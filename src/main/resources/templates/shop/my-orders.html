@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop-layout :: head('My orders')}"></head>
+<body>
+
+<div th:replace="~{fragments/shop-layout :: navbar('orders')}"></div>
+
+<main class="container py-4">
+    <h2 class="section-title">My orders</h2>
+
+    <div class="card-dark p-5 text-center" th:if="${orders.empty}">
+        <i class="fa-solid fa-box-open fa-3x text-gold mb-3"></i>
+        <h5>You have no orders yet</h5>
+        <a th:href="@{/products}" class="btn btn-gold mt-2"><i class="fa-solid fa-bag-shopping me-1"></i> Start shopping</a>
+    </div>
+
+    <div class="card-dark p-3" th:unless="${orders.empty}">
+        <div class="table-responsive">
+            <table class="table table-dark-custom table-hover align-middle mb-0">
+                <thead>
+                <tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${orders.content}">
+                    <td><a class="text-gold text-decoration-none fw-semibold"
+                           th:href="@{/my-orders/{n}(n=${o.orderNumber})}" th:text="${o.orderNumber}">ORD-1</a></td>
+                    <td class="text-nowrap" th:text="${#temporals.format(o.createdAt, 'dd MMM yyyy HH:mm')}">01 Jan 2026</td>
+                    <td th:text="${o.itemCount}">0</td>
+                    <td class="fw-semibold text-nowrap">$<span th:text="${#numbers.formatDecimal(o.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                    <td><span th:replace="~{fragments/order-badges :: payment(${o.paymentStatus})}"></span></td>
+                    <td><span th:replace="~{fragments/order-badges :: status(${o.status})}"></span></td>
+                    <td class="text-end">
+                        <a th:href="@{/my-orders/{n}(n=${o.orderNumber})}" class="btn btn-sm btn-outline-warning">View</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <nav th:if="${orders.totalPages > 1}" class="mt-3">
+            <ul class="pagination justify-content-center mb-0 flex-wrap">
+                <li class="page-item" th:classappend="${!orders.hasPrevious()} ? 'disabled'">
+                    <a class="page-link" th:href="@{/my-orders(page=${orders.number - 1})}">&laquo;</a></li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, orders.totalPages - 1)}"
+                    th:classappend="${i == orders.number} ? 'active'">
+                    <a class="page-link" th:text="${i + 1}" th:href="@{/my-orders(page=${i})}">1</a></li>
+                <li class="page-item" th:classappend="${!orders.hasNext()} ? 'disabled'">
+                    <a class="page-link" th:href="@{/my-orders(page=${orders.number + 1})}">&raquo;</a></li>
+            </ul>
+        </nav>
+    </div>
+</main>
+
+<div th:replace="~{fragments/shop-layout :: footer}"></div>
+<div th:replace="~{fragments/shop-layout :: contactFloat}"></div>
+<th:block th:replace="~{fragments/shop-layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop-layout :: head('Cart')}"></head>
+<body>
+
+<div th:replace="~{fragments/shop-layout :: navbar('')}"></div>
+
+<main class="container py-4">
+    <h2 class="section-title">Shopping cart</h2>
+
+    <div class="alert alert-warning" th:each="n : ${cart.notices}" th:text="${n}">Notice</div>
+
+    <!-- Empty -->
+    <div class="card-dark p-5 text-center" th:if="${cart.empty}">
+        <i class="fa-solid fa-cart-shopping fa-3x text-gold mb-3"></i>
+        <h5>Your cart is empty</h5>
+        <p class="text-secondary">Find something you like and add it to your cart.</p>
+        <a th:href="@{/products}" class="btn btn-gold"><i class="fa-solid fa-bag-shopping me-1"></i> Browse the shop</a>
+    </div>
+
+    <div class="row g-4" th:unless="${cart.empty}">
+
+        <!-- Items -->
+        <div class="col-12 col-lg-8">
+            <div class="card-dark p-3">
+                <div class="table-responsive">
+                    <table class="table table-dark-custom align-middle mb-0">
+                        <thead>
+                        <tr><th>Product</th><th>Price</th><th>Quantity</th><th class="text-end">Total</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="l : ${cart.lines}">
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img th:if="${l.imageUrl}" th:src="@{${l.imageUrl}}" th:alt="${l.name}" class="cart-thumb">
+                                    <div th:unless="${l.imageUrl}" class="cart-thumb-empty"><i class="fa-solid fa-image"></i></div>
+                                    <div>
+                                        <a class="text-white text-decoration-none fw-semibold"
+                                           th:href="@{/products/{id}(id=${l.productId})}" th:text="${l.name}">Product</a>
+                                        <div><small class="text-secondary" th:text="${l.sku}">SKU</small></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-nowrap">$<span th:text="${#numbers.formatDecimal(l.unitPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                            <td>
+                                <form th:action="@{/cart/update}" method="post" class="d-flex gap-1">
+                                    <input type="hidden" name="productId" th:value="${l.productId}">
+                                    <input type="number" name="quantity" th:value="${l.quantity}" min="1" step="1"
+                                           class="form-control form-control-dark form-control-sm qty-input"
+                                           onchange="this.form.submit()">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Update quantity">
+                                        <i class="fa-solid fa-rotate"></i></button>
+                                </form>
+                            </td>
+                            <td class="text-end fw-semibold text-nowrap">$<span th:text="${#numbers.formatDecimal(l.lineTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                            <td class="text-end">
+                                <form th:action="@{/cart/remove}" method="post">
+                                    <input type="hidden" name="productId" th:value="${l.productId}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove">
+                                        <i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <a th:href="@{/products}" class="btn btn-outline-secondary mt-3"><i class="fa-solid fa-arrow-left me-1"></i> Continue shopping</a>
+        </div>
+
+        <!-- Summary -->
+        <div class="col-12 col-lg-4">
+            <div class="card-dark p-4 summary-card">
+                <h6 class="text-gold mb-3"><i class="fa-solid fa-receipt me-2"></i>Order summary</h6>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-secondary">Items</span><span th:text="${cart.itemCount}">0</span></div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-secondary">Subtotal</span>
+                    <span>$<span th:text="${#numbers.formatDecimal(cart.subtotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></span></div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Shipping</span>
+                    <span th:if="${cart.shippingFee.signum() > 0}">$<span th:text="${#numbers.formatDecimal(cart.shippingFee, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
+                    <span th:unless="${cart.shippingFee.signum() > 0}" class="text-success">Free</span></div>
+                <div class="small text-warning mb-2" th:if="${cart.freeShippingRemaining != null}">
+                    Add $<span th:text="${#numbers.formatDecimal(cart.freeShippingRemaining, 1, 'COMMA', 2, 'POINT')}">0.00</span> more for free shipping.
+                </div>
+                <hr class="border-secondary">
+                <div class="d-flex justify-content-between fs-5 fw-bold">
+                    <span>Total</span>
+                    <span class="text-gold">$<span th:text="${#numbers.formatDecimal(cart.total, 1, 'COMMA', 2, 'POINT')}">0.00</span></span></div>
+
+                <!-- Customer -->
+                <a th:if="${isCustomer}" th:href="@{/checkout}" class="btn btn-gold w-100 mt-3 py-2">
+                    <i class="fa-solid fa-lock me-1"></i> Proceed to checkout</a>
+
+                <!-- Visitor -->
+                <div th:if="${currentUsername == null}" class="mt-3">
+                    <p class="small text-secondary mb-2">Sign in or create an account to place your order. Your cart will be kept.</p>
+                    <a th:href="@{/login}" class="btn btn-gold w-100 mb-2"><i class="fa-solid fa-right-to-bracket me-1"></i> Sign in to checkout</a>
+                    <a th:href="@{/register}" class="btn btn-outline-light w-100">Create an account</a>
+                </div>
+
+                <!-- Admin / staff -->
+                <div th:if="${currentUsername != null and !isCustomer}" class="alert alert-info small mt-3 mb-0">
+                    Staff accounts cannot place customer orders. Use <strong>Orders &rarr; New order</strong> in the dashboard.
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/shop-layout :: footer}"></div>
+<div th:replace="~{fragments/shop-layout :: contactFloat}"></div>
+<th:block th:replace="~{fragments/shop-layout :: scripts}"></th:block>
+</body>
+</html>

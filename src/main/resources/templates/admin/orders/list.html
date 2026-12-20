@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Orders')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('orders')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('Orders')}"></div>
+
+    <main class="page-body">
+
+        <!-- Filters -->
+        <div class="card-dark p-3 mb-3">
+            <form th:action="@{/admin/orders}" method="get" class="row g-2 align-items-end">
+                <div class="col-12 col-md-6">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="keyword" th:value="${keyword}"
+                           placeholder="Order number, customer name or phone"
+                           class="form-control form-control-dark">
+                </div>
+                <div class="col-8 col-md-3">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select form-select-dark">
+                        <option value="">All statuses</option>
+                        <option th:each="s : ${statuses}" th:value="${s}"
+                                th:text="${#strings.capitalize(#strings.toLowerCase(s.name()))}"
+                                th:selected="${status != null and status == s}"></option>
+                    </select>
+                </div>
+                <div class="col-4 col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-gold flex-fill"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <a th:href="@{/admin/orders}" class="btn btn-outline-secondary" title="Clear filters"><i class="fa-solid fa-xmark"></i></a>
+                </div>
+            </form>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-secondary"><span th:text="${orders.totalElements}">0</span> orders</span>
+            <a th:href="@{/admin/orders/new}" class="btn btn-gold"><i class="fa-solid fa-plus me-1"></i> New order</a>
+        </div>
+
+        <div class="card-dark p-3">
+            <div class="table-responsive">
+                <table class="table table-dark-custom table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Order</th><th>Customer</th><th>Items</th><th>Total</th>
+                        <th>Payment</th><th>Status</th><th>Date</th><th class="text-end"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="o : ${orders.content}">
+                        <td>
+                            <a class="text-gold text-decoration-none fw-semibold"
+                               th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="${o.orderNumber}">ORD-1</a>
+                        </td>
+                        <td>
+                            <div th:text="${o.customerName}">Customer</div>
+                            <small class="text-secondary" th:text="${o.customerPhone}">Phone</small>
+                        </td>
+                        <td th:text="${o.itemCount}">0</td>
+                        <td class="fw-semibold">$<span th:text="${#numbers.formatDecimal(o.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                        <td>
+                            <div class="small text-secondary" th:text="${#strings.replace(o.paymentMethod.name(), '_', ' ')}">COD</div>
+                            <span th:replace="~{fragments/order-badges :: payment(${o.paymentStatus})}"></span>
+                        </td>
+                        <td><span th:replace="~{fragments/order-badges :: status(${o.status})}"></span></td>
+                        <td class="text-nowrap" th:text="${#temporals.format(o.createdAt, 'dd MMM yyyy HH:mm')}">01 Jan 2026</td>
+                        <td class="text-end">
+                            <a th:href="@{/admin/orders/{id}(id=${o.id})}" class="btn btn-sm btn-outline-warning" title="View">
+                                <i class="fa-solid fa-eye"></i></a>
+                        </td>
+                    </tr>
+                    <tr th:if="${orders.empty}">
+                        <td colspan="8" class="text-center text-secondary py-4">No orders found</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <nav th:if="${orders.totalPages > 1}" class="mt-3">
+                <ul class="pagination justify-content-center mb-0 flex-wrap">
+                    <li class="page-item" th:classappend="${!orders.hasPrevious()} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/orders(page=${orders.number - 1}, keyword=${keyword}, status=${status})}">&laquo;</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, orders.totalPages - 1)}"
+                        th:classappend="${i == orders.number} ? 'active'">
+                        <a class="page-link" th:text="${i + 1}"
+                           th:href="@{/admin/orders(page=${i}, keyword=${keyword}, status=${status})}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${!orders.hasNext()} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/orders(page=${orders.number + 1}, keyword=${keyword}, status=${status})}">&raquo;</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

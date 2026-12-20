@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Categories')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('categories')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('Categories')}"></div>
+
+    <main class="page-body">
+        <div class="card-dark p-3 mb-3">
+            <form th:action="@{/admin/categories}" method="get" class="row g-2 align-items-end">
+                <div class="col-12 col-md-6">
+                    <label for="keyword" class="form-label">Search</label>
+                    <input type="text" id="keyword" name="keyword" th:value="${keyword}"
+                           placeholder="Category name or description" class="form-control form-control-dark">
+                </div>
+                <div class="col-8 col-md-4">
+                    <label for="productFilter" class="form-label">Products</label>
+                    <select id="productFilter" name="productFilter" class="form-select form-select-dark">
+                        <option value="">All categories</option>
+                        <option value="HAS_PRODUCTS" th:selected="${productFilter == 'HAS_PRODUCTS'}">Has products</option>
+                        <option value="EMPTY" th:selected="${productFilter == 'EMPTY'}">No products</option>
+                    </select>
+                </div>
+                <div class="col-4 col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-gold flex-fill" title="Search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                    <a th:href="@{/admin/categories}" class="btn btn-outline-secondary" title="Clear filters">
+                        <i class="fa-solid fa-xmark"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-secondary"><span th:text="${categories.totalElements}">0</span> categories</span>
+            <a th:href="@{/admin/categories/new}" class="btn btn-gold">
+                <i class="fa-solid fa-plus me-1"></i> Add Category
+            </a>
+        </div>
+
+        <div class="card-dark p-3">
+            <div class="table-responsive">
+                <table class="table table-dark-custom table-hover align-middle mb-0">
+                    <thead>
+                    <tr><th>#</th><th>Name</th><th>Description</th><th>Products</th><th class="text-end">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c, stat : ${categories.content}" th:with="count=${productCounts.get(c.id) ?: 0}">
+                        <td th:text="${categories.number * categories.size + stat.count}">1</td>
+                        <td class="fw-semibold" th:text="${c.name}">Name</td>
+                        <td class="text-secondary" th:text="${c.description}">Description</td>
+                        <td><span class="badge bg-secondary" th:text="${count}">0</span></td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/admin/categories/{id}/edit(id=${c.id})}" class="btn btn-sm btn-outline-warning">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+                            <form th:action="@{/admin/categories/{id}/delete(id=${c.id})}" method="post"
+                                  class="d-inline" data-confirm="This category will be deleted permanently.">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        th:disabled="${count > 0}"
+                                        th:title="${count > 0} ? 'Category still has products' : 'Delete'">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${categories.empty}">
+                        <td colspan="5" class="text-center text-secondary py-4">No categories yet</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <nav th:if="${categories.totalPages > 1}" class="mt-3">
+                <ul class="pagination justify-content-center mb-0 flex-wrap">
+                    <li class="page-item" th:classappend="${!categories.hasPrevious()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/admin/categories(page=${categories.number - 1}, keyword=${keyword}, productFilter=${productFilter})}">&laquo;</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, categories.totalPages - 1)}"
+                        th:classappend="${i == categories.number} ? 'active'">
+                        <a class="page-link" th:text="${i + 1}"
+                           th:href="@{/admin/categories(page=${i}, keyword=${keyword}, productFilter=${productFilter})}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${!categories.hasNext()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/admin/categories(page=${categories.number + 1}, keyword=${keyword}, productFilter=${productFilter})}">&raquo;</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

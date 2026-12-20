@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Invoice ' + ${invoice.orderNumber}">Invoice</title>
+    <link th:href="@{/css/print.css}" rel="stylesheet">
+</head>
+<body>
+
+<div class="toolbar">
+    <a th:href="@{${backUrl}}" class="tb-btn">&larr; Back</a>
+    <button type="button" class="tb-btn tb-primary" onclick="window.print()">Print / Save as PDF</button>
+</div>
+
+<main class="sheet">
+
+    <div class="stamp stamp-cancelled" th:if="${invoice.cancelled}">CANCELLED</div>
+    <div class="stamp stamp-paid" th:if="${!invoice.cancelled and invoice.paymentStatusLabel == 'Paid'}">PAID</div>
+
+    <header class="doc-head">
+        <div>
+            <div class="shop-name" th:text="${shop.name}">Shop</div>
+            <div class="muted" th:if="${!#strings.isEmpty(shop.address)}" th:text="${shop.address}">Address</div>
+            <div class="muted" th:if="${!#strings.isEmpty(shop.phone)}" th:text="${shop.phone}">Phone</div>
+            <div class="muted" th:if="${!#strings.isEmpty(shop.email)}" th:text="${shop.email}">Email</div>
+        </div>
+        <div class="doc-title">
+            <h1>INVOICE</h1>
+            <div><span class="muted">Number:</span> <strong th:text="${invoice.orderNumber}">ORD-1</strong></div>
+            <div><span class="muted">Date:</span>
+                <span th:text="${#temporals.format(invoice.issuedAt, 'dd MMM yyyy')}">01 Jan 2026</span></div>
+            <div><span class="muted">Order status:</span> <span th:text="${invoice.statusLabel}">Confirmed</span></div>
+        </div>
+    </header>
+
+    <section class="parties">
+        <div>
+            <div class="label">Bill to</div>
+            <div><strong th:text="${invoice.customerName}">Customer</strong></div>
+            <div th:text="${invoice.customerPhone}">Phone</div>
+            <div th:if="${invoice.customerEmail}" th:text="${invoice.customerEmail}">Email</div>
+        </div>
+        <div>
+            <div class="label">Deliver to</div>
+            <div th:if="${invoice.shippingAddress}" th:text="${invoice.shippingAddress}">Address</div>
+            <div th:unless="${invoice.shippingAddress}" class="muted">-</div>
+            <div th:if="${invoice.contactPhone}"><span class="muted">Phone:</span> <span th:text="${invoice.contactPhone}">Phone</span></div>
+        </div>
+    </section>
+
+    <table class="items">
+        <thead>
+        <tr><th>#</th><th>Item</th><th class="num">Unit price</th><th class="num">Qty</th><th class="num">Total</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="i, st : ${invoice.items}">
+            <td th:text="${st.count}">1</td>
+            <td th:text="${i.productName}">Product</td>
+            <td class="num">$<span th:text="${#numbers.formatDecimal(i.unitPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+            <td class="num" th:text="${i.quantity}">1</td>
+            <td class="num">$<span th:text="${#numbers.formatDecimal(i.lineTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="totals">
+        <div><span class="muted">Subtotal</span>
+            <span>$<span th:text="${#numbers.formatDecimal(invoice.subtotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></span></div>
+        <div><span class="muted">Shipping</span>
+            <span>$<span th:text="${#numbers.formatDecimal(invoice.shippingFee, 1, 'COMMA', 2, 'POINT')}">0.00</span></span></div>
+        <div class="grand"><span>Total</span>
+            <span>$<span th:text="${#numbers.formatDecimal(invoice.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span></span></div>
+    </div>
+
+    <div class="box">
+        <div class="label">Payment</div>
+        <div><span class="muted">Method:</span> <span th:text="${invoice.paymentMethodLabel}">Cash on delivery</span></div>
+        <div><span class="muted">Status:</span> <strong th:text="${invoice.paymentStatusLabel}">Unpaid</strong>
+            <span th:if="${invoice.paidAt}">
+                on <span th:text="${#temporals.format(invoice.paidAt, 'dd MMM yyyy')}">01 Jan 2026</span></span></div>
+        <div th:if="${invoice.paymentStatusLabel == 'Unpaid' and !invoice.cancelled and !#strings.isEmpty(shop.paymentInstructions)}"
+             class="muted" th:text="${shop.paymentInstructions}">Instructions</div>
+    </div>
+
+    <div class="box" th:if="${invoice.note}">
+        <div class="label">Note</div>
+        <div th:text="${invoice.note}">Note</div>
+    </div>
+
+    <div class="footer-note">Thank you for your purchase!</div>
+</main>
+
+</body>
+</html>

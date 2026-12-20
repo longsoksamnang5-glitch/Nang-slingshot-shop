@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('auctions')}"></div>
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar(${pageTitle})}"></div>
+    <main class="page-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div class="d-flex gap-3 align-items-center">
+                <img th:if="${auction.auction.imageUrl != null}" th:src="${auction.auction.imageUrl}"
+                     th:alt="${auction.auction.productName}" class="admin-auction-hero">
+                <div>
+                    <p class="section-kicker mb-1">Auction #<span th:text="${auction.auction.id}">1</span></p>
+                    <h1 class="h3 mb-2" th:text="${auction.auction.productName}">Product</h1>
+                    <span class="badge bg-secondary"
+                          th:text="${auction.auction.effectiveStatus.name() == 'SCHEDULED' ? 'Upcoming' : auction.auction.effectiveStatus.name() == 'ACTIVE' ? 'Active' : auction.auction.effectiveStatus.name() == 'ENDED' ? 'Ended' : auction.auction.effectiveStatus.name()}">Active</span>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:if="${auction.auction.effectiveStatus.name() == 'SCHEDULED'}"
+                   class="btn btn-outline-warning" th:href="@{/admin/auctions/{id}/edit(id=${auction.auction.id})}">Edit</a>
+                <form th:if="${#lists.isEmpty(auction.bids) and auction.winner == null}"
+                      th:action="@{/admin/auctions/{id}/delete(id=${auction.auction.id})}"
+                      method="post" data-confirm="Delete this auction? The item will be retained.">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button class="btn btn-outline-danger" type="submit">Delete</button>
+                </form>
+                <a th:href="@{/auctions/{id}(id=${auction.auction.id})}" class="btn btn-outline-secondary" target="_blank" rel="noopener">Public page</a>
+                <a th:href="@{/admin/auctions}" class="btn btn-outline-secondary">Back</a>
+            </div>
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3"><div class="card-dark p-3"><span class="small text-secondary">Current price</span><strong class="d-block auction-price">$<span th:text="${#numbers.formatDecimal(auction.auction.currentPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong></div></div>
+            <div class="col-6 col-xl-3"><div class="card-dark p-3"><span class="small text-secondary">Starting price</span><strong class="d-block">$<span th:text="${#numbers.formatDecimal(auction.startingPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong></div></div>
+            <div class="col-6 col-xl-3"><div class="card-dark p-3"><span class="small text-secondary">Reserve</span><strong class="d-block" th:text="${auction.reservePrice == null ? 'No reserve' : '$' + #numbers.formatDecimal(auction.reservePrice, 1, 'COMMA', 2, 'POINT')}">Reserve</strong><span th:text="${auction.auction.reserveMet ? 'Met' : 'Not met'}" class="small text-secondary"></span></div></div>
+            <div class="col-6 col-xl-3"><div class="card-dark p-3"><span class="small text-secondary">Bids</span><strong class="d-block" th:text="${auction.auction.bidCount}">0</strong><span class="small text-secondary">Min increment: $<span th:text="${#numbers.formatDecimal(auction.minIncrement, 1, 'COMMA', 2, 'POINT')}">0.00</span></span></div></div>
+        </div>
+        <div class="card-dark p-3 p-lg-4 mb-4">
+            <div class="row g-3">
+                <div class="col-12">
+                    <span class="text-secondary small d-block">Description</span>
+                    <span th:text="${item.description}">Item description</span>
+                </div>
+                <div class="col-md-6"><span class="text-secondary small d-block">Starts</span><span th:text="${#temporals.format(auction.auction.startTime, 'dd MMM yyyy, HH:mm')}">Start</span></div>
+                <div class="col-md-6"><span class="text-secondary small d-block">Ends</span><span th:text="${#temporals.format(auction.auction.endTime, 'dd MMM yyyy, HH:mm')}">End</span></div>
+                <div class="col-md-6"><span class="text-secondary small d-block">Buy-now</span><span th:text="${auction.buyNowPrice == null ? 'Not enabled' : '$' + #numbers.formatDecimal(auction.buyNowPrice, 1, 'COMMA', 2, 'POINT')}">Not enabled</span></div>
+                <div class="col-md-6"><span class="text-secondary small d-block">Cancel reason</span><span th:text="${auction.cancelReason == null ? '—' : auction.cancelReason}">—</span></div>
+            </div>
+        </div>
+        <div class="alert alert-secondary" th:if="${auction.auction.effectiveStatus.name() == 'ENDED' and !auction.auction.reserveMet and auction.winner == null}">
+            Ended without a winner. Reserve was not met.
+        </div>
+        <div class="card-dark p-3 p-lg-4 mb-4" th:if="${auction.winner != null}">
+            <div class="d-flex flex-wrap justify-content-between gap-3">
+                <div>
+                    <h2 class="h5">Winner</h2>
+                    <div class="fw-semibold" th:text="${auction.winner.winnerName}">Customer</div>
+                    <div class="text-secondary" th:text="${auction.winner.phone}">Phone</div>
+                    <div class="mt-2">$<span th:text="${#numbers.formatDecimal(auction.winner.winningAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                        <span class="badge bg-warning text-dark ms-2" th:text="${#strings.replace(auction.winner.status.name(), '_', ' ')}">AWAITING PAYMENT</span>
+                    </div>
+                    <div class="small text-secondary mt-1" th:if="${auction.winner.paymentDeadline != null}"
+                         th:text="${#temporals.format(auction.winner.paymentDeadline, 'dd MMM yyyy, HH:mm')}">Deadline</div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <a th:if="${auction.winner.orderNumber != null}" class="btn btn-outline-warning"
+                       th:href="@{/admin/orders/{id}(id=${auction.winner.orderId})}">Order <span th:text="${auction.winner.orderNumber}">number</span></a>
+                    <a th:if="${auction.winner.status.name() == 'PENDING_PAYMENT' and auction.winner.orderNumber == null}"
+                       class="btn btn-gold" th:href="@{/admin/auction-winners/{id}/purchase(id=${auction.auction.id})}">Create winner order</a>
+                </div>
+            </div>
+        </div>
+        <div class="card-dark p-3 p-lg-4 mb-4" th:if="${auction.auction.effectiveStatus.name() != 'CANCELLED' and auction.auction.effectiveStatus.name() != 'ENDED'}">
+            <h2 class="h5 mb-3">Cancel auction</h2>
+            <form th:if="${isAdmin or auction.bids.isEmpty()}"
+                  th:action="@{/admin/auctions/{id}/cancel(id=${auction.auction.id})}" method="post"
+                  class="row g-2 align-items-end" data-confirm="Cancel this auction?">
+                <div class="col-12 col-md-9">
+                    <label for="cancelReason" class="form-label">Reason (required)</label>
+                    <input id="cancelReason" name="reason" class="form-control form-control-dark"
+                           maxlength="500" required>
+                </div>
+                <div class="col-12 col-md-3 d-grid">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button class="btn btn-outline-danger" type="submit">Cancel auction</button>
+                </div>
+            </form>
+            <p class="small text-secondary mb-0" th:if="${!isAdmin and !auction.bids.isEmpty()}">
+                An administrator must cancel an auction after it has received bids.
+            </p>
+        </div>
+        <section class="mb-4">
+            <h2 class="h5 mb-3">Bid history</h2>
+            <div class="table-responsive card-dark">
+                <table class="table table-dark table-hover align-middle mb-0 auction-table">
+                    <thead><tr><th>Customer</th><th>Phone</th><th>Amount</th><th>Placed</th><th>Source / status</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="bid : ${auction.bids}">
+                        <td th:text="${bid.bidderName}">Customer</td><td th:text="${bid.phone}">Phone</td>
+                        <td>$<span th:text="${#numbers.formatDecimal(bid.amount, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                        <td th:text="${#temporals.format(bid.placedAt, 'dd MMM yyyy, HH:mm:ss')}">Time</td>
+                        <td><span th:text="${bid.source.name()}">MANUAL</span><span class="badge bg-secondary ms-1" th:text="${bid.status.name()}">VALID</span></td>
+                        <td>
+                            <form th:if="${isAdmin and bid.status.name() != 'VOIDED'}"
+                                  th:action="@{/admin/auctions/{auctionId}/bids/{bidId}/void(auctionId=${auction.auction.id},bidId=${bid.id})}"
+                                  method="post" class="d-flex gap-1" data-confirm="Void this bid?">
+                                <input name="reason" maxlength="500" required class="form-control form-control-dark form-control-sm"
+                                       placeholder="Reason" aria-label="Reason for voiding bid">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Void</button>
+                            </form>
+                            <span th:if="${bid.status.name() == 'VOIDED'}" class="text-secondary small">Voided</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(auction.bids)}"><td colspan="6" class="text-center text-secondary py-4">No bids yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section>
+            <h2 class="h5 mb-3">Activity log</h2>
+            <div class="table-responsive card-dark">
+                <table class="table table-dark table-hover mb-0 auction-table">
+                    <thead><tr><th>Time</th><th>Event</th><th>Actor</th><th>Details</th></tr></thead>
+                    <tbody>
+                    <tr th:each="event : ${auction.activity}">
+                        <td th:text="${#temporals.format(event.occurredAt, 'dd MMM yyyy, HH:mm:ss')}">Time</td>
+                        <td th:text="${#strings.replace(event.type.name(), '_', ' ')}">Event</td>
+                        <td th:text="${event.actorName}">Actor</td>
+                        <td th:text="${event.details}">Details</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(auction.activity)}"><td colspan="4" class="text-center text-secondary py-4">No activity recorded.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/auction.js}" defer></script>
+</body>
+</html>

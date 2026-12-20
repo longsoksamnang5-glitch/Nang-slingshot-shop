@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Expenses')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('expenses')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('Expenses')}"></div>
+
+    <main class="page-body">
+
+        <!-- Filters -->
+        <div class="card-dark p-3 mb-3">
+            <form th:action="@{/admin/expenses}" method="get" class="row g-2 align-items-end">
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="Title"
+                           class="form-control form-control-dark">
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select form-select-dark">
+                        <option value="">All categories</option>
+                        <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"
+                                th:selected="${category == c}"></option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">From</label>
+                    <input type="date" name="from" th:value="${from}" class="form-control form-control-dark">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">To</label>
+                    <input type="date" name="to" th:value="${to}" class="form-control form-control-dark">
+                </div>
+                <div class="col-12 col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-gold flex-fill"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <a th:href="@{/admin/expenses}" class="btn btn-outline-secondary" title="Clear filters"><i class="fa-solid fa-xmark"></i></a>
+                </div>
+            </form>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <span class="text-secondary">
+                <span th:text="${expenses.totalElements}">0</span> expenses, total
+                <strong class="text-white">$<span th:text="${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
+            </span>
+            <a th:href="@{/admin/expenses/new}" class="btn btn-gold"><i class="fa-solid fa-plus me-1"></i> Add expense</a>
+        </div>
+
+        <div class="card-dark p-3">
+            <div class="table-responsive">
+                <table class="table table-dark-custom table-hover align-middle mb-0">
+                    <thead>
+                    <tr><th>Date</th><th>Title</th><th>Category</th><th class="text-end">Amount</th>
+                        <th>Note</th><th>By</th><th class="text-end">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="e : ${expenses.content}">
+                        <td class="text-nowrap" th:text="${#temporals.format(e.expenseDate, 'dd MMM yyyy')}">01 Jan 2026</td>
+                        <td class="fw-semibold" th:text="${e.title}">Title</td>
+                        <td><span class="badge bg-secondary" th:text="${e.category}">Rent</span></td>
+                        <td class="text-end fw-semibold text-nowrap">$<span th:text="${#numbers.formatDecimal(e.amount, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                        <td class="text-secondary" style="max-width: 240px;" th:text="${e.note}">Note</td>
+                        <td th:text="${e.createdBy}">admin</td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/admin/expenses/{id}/edit(id=${e.id})}" class="btn btn-sm btn-outline-warning" title="Edit">
+                                <i class="fa-solid fa-pen"></i></a>
+                            <form th:action="@{/admin/expenses/{id}/delete(id=${e.id})}" method="post" class="d-inline"
+                                  data-confirm="This expense will be deleted and your net profit will change.">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${expenses.empty}">
+                        <td colspan="7" class="text-center text-secondary py-4">No expenses found</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <nav th:if="${expenses.totalPages > 1}" class="mt-3">
+                <ul class="pagination justify-content-center mb-0 flex-wrap">
+                    <li class="page-item" th:classappend="${!expenses.hasPrevious()} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/expenses(page=${expenses.number - 1}, keyword=${keyword}, category=${category}, from=${from}, to=${to})}">&laquo;</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, expenses.totalPages - 1)}"
+                        th:classappend="${i == expenses.number} ? 'active'">
+                        <a class="page-link" th:text="${i + 1}"
+                           th:href="@{/admin/expenses(page=${i}, keyword=${keyword}, category=${category}, from=${from}, to=${to})}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${!expenses.hasNext()} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/expenses(page=${expenses.number + 1}, keyword=${keyword}, category=${category}, from=${from}, to=${to})}">&raquo;</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

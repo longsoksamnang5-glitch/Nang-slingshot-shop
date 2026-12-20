@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customers')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('customers')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('Customers')}"></div>
+
+    <main class="page-body">
+
+        <div class="card-dark p-3 mb-3">
+            <div class="d-flex justify-content-end mb-3">
+                <a th:href="@{/admin/customers/new}" class="btn btn-gold">
+                    <i class="fa-solid fa-user-plus me-1"></i> Add customer</a>
+            </div>
+            <form th:action="@{/admin/customers}" method="get" class="row g-2 align-items-end">
+                <div class="col-8 col-md-9">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="Name, phone or email"
+                           class="form-control form-control-dark">
+                </div>
+                <div class="col-4 col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-gold flex-fill"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <a th:href="@{/admin/customers}" class="btn btn-outline-secondary" title="Clear"><i class="fa-solid fa-xmark"></i></a>
+                </div>
+            </form>
+        </div>
+
+        <p class="text-secondary"><span th:text="${customers.totalElements}">0</span> customers</p>
+
+        <div class="card-dark p-3">
+            <div class="table-responsive">
+                <table class="table table-dark-custom table-hover align-middle mb-0">
+                    <thead>
+                    <tr><th>Customer</th><th>Email</th><th class="text-end">Orders</th>
+                        <th class="text-end">Total spent</th><th>Last order</th><th>Joined</th><th class="text-end"></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${customers.content}">
+                        <td>
+                            <a class="text-gold text-decoration-none fw-semibold"
+                               th:href="@{/admin/customers/{id}(id=${c.id})}" th:text="${c.fullName}">Name</a>
+                            <div><small class="text-secondary" th:text="${c.phone}">Phone</small></div>
+                        </td>
+                        <td class="text-secondary" th:text="${c.email}">Email</td>
+                        <td class="text-end" th:text="${c.orderCount}">0</td>
+                        <td class="text-end fw-semibold">$<span th:text="${#numbers.formatDecimal(c.totalSpent, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                        <td class="text-nowrap">
+                            <span th:if="${c.lastOrderAt}" th:text="${#temporals.format(c.lastOrderAt, 'dd MMM yyyy')}">01 Jan 2026</span>
+                            <span th:unless="${c.lastOrderAt}" class="text-secondary">-</span>
+                        </td>
+                        <td class="text-nowrap" th:text="${#temporals.format(c.createdAt, 'dd MMM yyyy')}">01 Jan 2026</td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/admin/customers/{id}(id=${c.id})}" class="btn btn-sm btn-outline-warning" title="View">
+                                <i class="fa-solid fa-eye"></i></a>
+                            <a th:href="@{/admin/customers/{id}/edit(id=${c.id})}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                                <i class="fa-solid fa-pen"></i></a>
+                        </td>
+                    </tr>
+                    <tr th:if="${customers.empty}">
+                        <td colspan="7" class="text-center text-secondary py-4">No customers found</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <small class="text-secondary d-block mt-2">Total spent counts confirmed, processing, shipped and delivered orders.</small>
+
+            <nav th:if="${customers.totalPages > 1}" class="mt-3">
+                <ul class="pagination justify-content-center mb-0 flex-wrap">
+                    <li class="page-item" th:classappend="${!customers.hasPrevious()} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/customers(page=${customers.number - 1}, keyword=${keyword})}">&laquo;</a></li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, customers.totalPages - 1)}"
+                        th:classappend="${i == customers.number} ? 'active'">
+                        <a class="page-link" th:text="${i + 1}" th:href="@{/admin/customers(page=${i}, keyword=${keyword})}">1</a></li>
+                    <li class="page-item" th:classappend="${!customers.hasNext()} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/customers(page=${customers.number + 1}, keyword=${keyword})}">&raquo;</a></li>
+                </ul>
+            </nav>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit Account')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('users')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('Edit Account')}"></div>
+
+    <main class="page-body">
+        <div class="card-dark p-4" style="max-width: 640px;">
+            <form th:action="@{/admin/users/{id}(id=${item.id})}" th:object="${editForm}" method="post">
+
+                <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                    <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control form-control-dark" th:value="${item.username}" disabled>
+                </div>
+
+                <div class="mb-3">
+                    <label for="fullName" class="form-label">Full name *</label>
+                    <input type="text" id="fullName" th:field="*{fullName}" maxlength="150" required
+                           class="form-control form-control-dark"
+                           th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{fullName}">Error</div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="role" class="form-label">Role *</label>
+
+                    <!-- Your own role cannot be changed: it is shown as text and sent as a hidden value -->
+                    <div th:if="${item.current}">
+                        <input type="hidden" name="role" th:value="${item.role}">
+                        <span class="badge bg-warning text-dark"
+                              th:text="${#strings.capitalize(#strings.toLowerCase(item.role.name()))}">Admin</span>
+                        <small class="text-secondary ms-2">You cannot change your own role.</small>
+                    </div>
+
+                    <div th:unless="${item.current}">
+                        <select id="role" th:field="*{role}" class="form-select form-select-dark"
+                                th:classappend="${#fields.hasErrors('role')} ? 'is-invalid'">
+                            <option th:each="r : ${assignableRoles}" th:value="${r}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(r.name()))}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{role}">Error</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-gold"><i class="fa-solid fa-floppy-disk me-1"></i> Save</button>
+                <a th:href="@{/admin/users}" class="btn btn-outline-secondary ms-2">Cancel</a>
+            </form>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

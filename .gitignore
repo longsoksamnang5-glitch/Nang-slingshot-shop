@@ -1,0 +1,7 @@
+target/
+uploads/
+.classpath
+.project
+.settings/
+.vscode/
+*.log

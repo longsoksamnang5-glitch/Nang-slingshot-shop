@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop-layout :: head('Auctions')}"></head>
+<body>
+<div th:replace="~{fragments/shop-layout :: navbar('auctions')}"></div>
+<main class="container py-4 py-lg-5 auction-page" th:attr="data-server-now=${serverNow}">
+    <header class="mb-4">
+        <p class="section-kicker mb-1">NANG auctions</p>
+        <h1 class="section-title mb-2">Find your next slingshot</h1>
+        <p class="text-secondary mb-0">Follow live bids and take part before the timer runs out.</p>
+    </header>
+
+    <nav class="auction-tabs mb-4" aria-label="Auction status">
+        <a th:href="@{/auctions(tab='LIVE')}" th:classappend="${tab == 'LIVE'} ? 'active'">Live</a>
+        <a th:href="@{/auctions(tab='UPCOMING')}" th:classappend="${tab == 'UPCOMING'} ? 'active'">Upcoming</a>
+        <a th:href="@{/auctions(tab='ENDED')}" th:classappend="${tab == 'ENDED'} ? 'active'">Ended (7 days)</a>
+    </nav>
+
+    <form th:action="@{/auctions}" method="get" class="card-dark p-3 p-lg-4 mb-4">
+        <input type="hidden" name="tab" th:value="${tab}">
+        <div class="row g-3 align-items-end">
+            <div class="col-6 col-lg-2">
+                <label for="auctionCategory" class="form-label">Category</label>
+                <select id="auctionCategory" name="categoryId" class="form-select form-select-dark">
+                    <option value="">All categories</option>
+                    <option th:each="category : ${categories}" th:value="${category.id}"
+                            th:text="${category.name}" th:selected="${categoryId == category.id}"></option>
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label for="auctionGrade" class="form-label">Condition</label>
+                <select id="auctionGrade" name="grade" class="form-select form-select-dark">
+                    <option value="">Any condition</option>
+                    <option th:each="item : ${grades}" th:value="${item}"
+                            th:text="${#strings.replace(item.name(), '_', ' ')}"
+                            th:selected="${grade == item}"></option>
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label for="auctionMinPrice" class="form-label">Min price</label>
+                <input id="auctionMinPrice" name="minPrice" type="number" min="0" step="0.01"
+                       class="form-control form-control-dark" th:value="${minPrice}" placeholder="$0.00">
+            </div>
+            <div class="col-6 col-lg-2">
+                <label for="auctionMaxPrice" class="form-label">Max price</label>
+                <input id="auctionMaxPrice" name="maxPrice" type="number" min="0" step="0.01"
+                       class="form-control form-control-dark" th:value="${maxPrice}" placeholder="No limit">
+            </div>
+            <div class="col-8 col-lg-2">
+                <label for="auctionSort" class="form-label">Sort</label>
+                <select id="auctionSort" name="sort" class="form-select form-select-dark">
+                    <option value="ending-soonest" th:selected="${sort == 'ending-soonest'}">Ending soonest</option>
+                    <option value="newest" th:selected="${sort == 'newest'}">Newest</option>
+                    <option value="price-low" th:selected="${sort == 'price-low'}">Price: low to high</option>
+                    <option value="price-high" th:selected="${sort == 'price-high'}">Price: high to low</option>
+                </select>
+            </div>
+            <div class="col-4 col-lg-2 d-flex gap-2">
+                <button type="submit" class="btn btn-gold flex-fill">Apply</button>
+                <a class="btn btn-outline-secondary" th:href="@{/auctions(tab=${tab})}" aria-label="Clear filters">
+                    <i class="fa-solid fa-xmark"></i>
+                </a>
+            </div>
+        </div>
+    </form>
+
+    <p class="text-secondary mb-3"><span th:text="${auctions.totalElements}">0</span> auctions</p>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+        <article class="col" th:each="item : ${auctions.content}">
+            <a class="auction-card h-100" th:href="@{/auctions/{id}(id=${item.id})}">
+                <div class="auction-card-image">
+                    <img th:if="${item.imageUrl != null}" th:src="${item.imageUrl}"
+                         th:alt="${item.productName}" loading="lazy">
+                    <div th:unless="${item.imageUrl != null}" class="auction-image-placeholder">
+                        <i class="fa-solid fa-gavel" aria-hidden="true"></i>
+                    </div>
+                    <span class="badge auction-grade" th:if="${item.conditionGrade != null}"
+                          th:text="${#strings.replace(item.conditionGrade.name(), '_', ' ')}">GOOD</span>
+                    <span class="badge auction-ending-soon"
+                          th:if="${item.effectiveStatus.name() == 'ACTIVE' and item.secondsRemaining < 3600}">
+                        Ending soon
+                    </span>
+                </div>
+                <div class="auction-card-body">
+                    <span class="auction-category" th:text="${item.categoryName}">Category</span>
+                    <h2 class="h5 mt-1 mb-3" th:text="${item.productName}">Auction item</h2>
+                    <div class="d-flex justify-content-between align-items-end gap-3">
+                        <div>
+                            <span class="small text-secondary d-block">Current price</span>
+                            <strong class="auction-price">$<span th:text="${#numbers.formatDecimal(item.currentPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
+                        </div>
+                        <div class="text-end">
+                            <span class="small text-secondary d-block"><span th:text="${item.bidCount}">0</span> bids</span>
+                            <span class="auction-countdown" th:if="${item.effectiveStatus.name() != 'ENDED'}"
+                                  th:attr="data-end=${item.endTimeInstant},data-server-now=${serverNow}">--:--:--</span>
+                            <span class="badge bg-secondary" th:if="${item.effectiveStatus.name() == 'ENDED'}">Ended</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </article>
+        <div class="col-12" th:if="${auctions.empty}">
+            <div class="empty-shop-state text-center py-5">
+                <i class="fa-solid fa-gavel mb-3"></i>
+                <h2 class="h5">No auctions found</h2>
+                <p class="text-secondary mb-0">Try changing your filters or check back later.</p>
+            </div>
+        </div>
+    </div>
+    <nav th:if="${auctions.totalPages > 1}" class="mt-4" aria-label="Auction pages">
+        <ul class="pagination justify-content-center flex-wrap">
+            <li class="page-item" th:classappend="${!auctions.hasPrevious()} ? 'disabled'">
+                <a class="page-link" th:href="@{/auctions(tab=${tab},page=${auctions.number - 1},categoryId=${categoryId},grade=${grade},minPrice=${minPrice},maxPrice=${maxPrice},sort=${sort})}">Previous</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, auctions.totalPages - 1)}"
+                th:classappend="${i == auctions.number} ? 'active'">
+                <a class="page-link" th:text="${i + 1}"
+                   th:href="@{/auctions(tab=${tab},page=${i},categoryId=${categoryId},grade=${grade},minPrice=${minPrice},maxPrice=${maxPrice},sort=${sort})}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${!auctions.hasNext()} ? 'disabled'">
+                <a class="page-link" th:href="@{/auctions(tab=${tab},page=${auctions.number + 1},categoryId=${categoryId},grade=${grade},minPrice=${minPrice},maxPrice=${maxPrice},sort=${sort})}">Next</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+<div th:replace="~{fragments/shop-layout :: footer}"></div>
+<div th:replace="~{fragments/shop-layout :: contactFloat}"></div>
+<th:block th:replace="~{fragments/shop-layout :: scripts}"></th:block>
+<script th:src="@{/js/auction.js}" defer></script>
+</body>
+</html>

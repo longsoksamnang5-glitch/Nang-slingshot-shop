@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop-layout :: head('Shop')}"></head>
+<body>
+
+<div th:replace="~{fragments/shop-layout :: navbar('shop')}"></div>
+
+<main class="container py-4 py-lg-5">
+    <header class="catalog-header mb-4">
+        <p class="section-kicker mb-1">NANG collection</p>
+        <h1 class="section-title mb-2">Shop products</h1>
+        <p class="text-secondary mb-0">Search and browse our current slingshot collection.</p>
+    </header>
+
+    <form th:action="@{/products}" method="get" class="card-dark p-3 p-lg-4 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-5">
+                <label for="keyword" class="form-label">Search</label>
+                <input id="keyword" type="search" name="keyword" th:value="${keyword}"
+                       class="form-control form-control-dark" placeholder="Product name or code">
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="categoryId" class="form-label">Category</label>
+                <select id="categoryId" name="categoryId" class="form-select form-select-dark">
+                    <option value="">All categories</option>
+                    <option th:each="category : ${categories}" th:value="${category.id}"
+                            th:text="${category.name}"
+                            th:selected="${categoryId != null and categoryId == category.id}"></option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="sort" class="form-label">Sort by</label>
+                <select id="sort" name="sort" class="form-select form-select-dark">
+                    <option value="newest" th:selected="${sort == 'newest'}">Newest</option>
+                    <option value="name" th:selected="${sort == 'name'}">Name</option>
+                    <option value="price-low" th:selected="${sort == 'price-low'}">Price: low to high</option>
+                    <option value="price-high" th:selected="${sort == 'price-high'}">Price: high to low</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-gold flex-fill">
+                    <i class="fa-solid fa-magnifying-glass me-1"></i> Search
+                </button>
+                <a th:href="@{/products}" class="btn btn-outline-secondary" aria-label="Clear filters" title="Clear filters">
+                    <i class="fa-solid fa-xmark"></i>
+                </a>
+            </div>
+        </div>
+    </form>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="text-secondary"><span th:text="${products.totalElements}">0</span> products</span>
+    </div>
+
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
+        <th:block th:each="product : ${products.content}">
+            <div th:replace="~{fragments/shop-layout :: productCard(${product})}"></div>
+        </th:block>
+        <div class="col-12" th:if="${products.empty}">
+            <div class="empty-shop-state text-center py-5">
+                <i class="fa-solid fa-box-open mb-3"></i>
+                <h2 class="h5">No products found</h2>
+                <p class="text-secondary mb-0">Try another search or category.</p>
+            </div>
+        </div>
+    </div>
+
+    <nav th:if="${products.totalPages > 1}" class="mt-4" aria-label="Product pages">
+        <ul class="pagination justify-content-center flex-wrap">
+            <li class="page-item" th:classappend="${!products.hasPrevious()} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/products(page=${products.number - 1}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort})}"
+                   aria-label="Previous page">&laquo;</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, products.totalPages - 1)}"
+                th:classappend="${i == products.number} ? 'active'">
+                <a class="page-link" th:text="${i + 1}"
+                   th:href="@{/products(page=${i}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort})}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${!products.hasNext()} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/products(page=${products.number + 1}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort})}"
+                   aria-label="Next page">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+
+<div th:replace="~{fragments/shop-layout :: footer}"></div>
+<div th:replace="~{fragments/shop-layout :: contactFloat}"></div>
+<th:block th:replace="~{fragments/shop-layout :: scripts}"></th:block>
+</body>
+</html>

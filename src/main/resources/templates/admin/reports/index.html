@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sales Reports')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('reports')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('Sales Reports')}"></div>
+
+    <main class="page-body">
+
+        <!-- Date range -->
+        <div class="card-dark p-3 mb-4">
+            <form th:action="@{/admin/reports}" method="get" class="row g-2 align-items-end">
+                <div class="col-6 col-md-3">
+                    <label class="form-label">From</label>
+                    <input type="date" name="from" th:value="${report.from}" required
+                           class="form-control form-control-dark">
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label">To</label>
+                    <input type="date" name="to" th:value="${report.to}" required
+                           th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+                           class="form-control form-control-dark">
+                </div>
+                <div class="col-12 col-md-3">
+                    <button type="submit" class="btn btn-gold w-100"><i class="fa-solid fa-chart-line me-1"></i> Show report</button>
+                </div>
+            </form>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <a th:each="r : ${ranges}" th:href="@{/admin/reports(from=${r.from}, to=${r.to})}"
+                   class="btn btn-sm"
+                   th:classappend="${r.from == report.from and r.to == report.to} ? 'btn-warning' : 'btn-outline-secondary'"
+                   th:text="${r.label}">Last 30 days</a>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+                    <div><div class="stat-label">Revenue</div>
+                        <div class="stat-value">$<span th:text="${#numbers.formatDecimal(report.summary.revenue, 1, 'COMMA', 2, 'POINT')}">0.00</span></div></div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-boxes-packing"></i></div>
+                    <div><div class="stat-label">Cost of goods</div>
+                        <div class="stat-value">$<span th:text="${#numbers.formatDecimal(report.summary.costOfGoods, 1, 'COMMA', 2, 'POINT')}">0.00</span></div></div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-coins"></i></div>
+                    <div><div class="stat-label">Gross profit</div>
+                        <div class="stat-value">$<span th:text="${#numbers.formatDecimal(report.summary.grossProfit, 1, 'COMMA', 2, 'POINT')}">0.00</span></div></div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-receipt"></i></div>
+                    <div><div class="stat-label">Expenses</div>
+                        <div class="stat-value">$<span th:text="${#numbers.formatDecimal(report.summary.expenses, 1, 'COMMA', 2, 'POINT')}">0.00</span></div></div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+                    <div><div class="stat-label">Net profit</div>
+                        <div class="stat-value"
+                             th:classappend="${report.summary.netProfit.signum() lt 0} ? 'text-danger' : 'text-success'">
+                            $<span th:text="${#numbers.formatDecimal(report.summary.netProfit, 1, 'COMMA', 2, 'POINT')}">0.00</span></div></div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+                    <div><div class="stat-label">Orders</div>
+                        <div class="stat-value" th:text="${report.summary.orders}">0</div></div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-cubes"></i></div>
+                    <div><div class="stat-label">Units sold</div>
+                        <div class="stat-value" th:text="${report.summary.unitsSold}">0</div></div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                    <div><div class="stat-label">Average order</div>
+                        <div class="stat-value">$<span th:text="${#numbers.formatDecimal(report.summary.averageOrderValue, 1, 'COMMA', 2, 'POINT')}">0.00</span></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily sales -->
+        <div class="card-dark p-3 mb-3">
+            <h6 class="text-gold mb-3"><i class="fa-solid fa-chart-column me-2"></i>Daily sales</h6>
+            <div class="chart-box"><canvas id="dailyChart"></canvas></div>
+        </div>
+
+        <!-- Monthly + best sellers -->
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-xl-7">
+                <div class="card-dark p-3 h-100">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-chart-simple me-2"></i>Monthly revenue and net profit</h6>
+                    <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
+                </div>
+            </div>
+            <div class="col-12 col-xl-5">
+                <div class="card-dark p-3 h-100">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-trophy me-2"></i>Best selling products</h6>
+                    <div class="chart-box"><canvas id="topChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tables: months + best sellers -->
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-xl-7">
+                <div class="card-dark p-3 h-100">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-calendar me-2"></i>By month</h6>
+                    <div class="table-responsive">
+                        <table class="table table-dark-custom table-hover align-middle mb-0">
+                            <thead>
+                            <tr><th>Month</th><th class="text-end">Orders</th><th class="text-end">Revenue</th>
+                                <th class="text-end">Cost of goods</th><th class="text-end">Expenses</th><th class="text-end">Net profit</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="m : ${report.monthly}">
+                                <td th:text="${m.label}">Jan 2026</td>
+                                <td class="text-end" th:text="${m.orders}">0</td>
+                                <td class="text-end">$<span th:text="${#numbers.formatDecimal(m.revenue, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                                <td class="text-end">$<span th:text="${#numbers.formatDecimal(m.costOfGoods, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                                <td class="text-end">$<span th:text="${#numbers.formatDecimal(m.expenses, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                                <td class="text-end fw-semibold"
+                                    th:classappend="${m.netProfit.signum() lt 0} ? 'text-danger' : 'text-success'">
+                                    $<span th:text="${#numbers.formatDecimal(m.netProfit, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-xl-5">
+                <div class="card-dark p-3 h-100">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-ranking-star me-2"></i>Top products</h6>
+                    <div class="table-responsive">
+                        <table class="table table-dark-custom table-hover align-middle mb-0">
+                            <thead>
+                            <tr><th>Product</th><th class="text-end">Units</th><th class="text-end">Revenue</th><th class="text-end">Profit</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${report.topProducts}">
+                                <td th:text="${p.name}">Product</td>
+                                <td class="text-end" th:text="${p.quantity}">0</td>
+                                <td class="text-end">$<span th:text="${#numbers.formatDecimal(p.revenue, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                                <td class="text-end"
+                                    th:classappend="${p.profit.signum() lt 0} ? 'text-danger' : 'text-success'">
+                                    $<span th:text="${#numbers.formatDecimal(p.profit, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(report.topProducts)}">
+                                <td colspan="4" class="text-center text-secondary py-4">No sales in this period</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <small class="text-secondary d-block mt-2">Product revenue does not include shipping fees.</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expenses by category + orders by status -->
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-xl-6">
+                <div class="card-dark p-3 h-100">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-receipt me-2"></i>Expenses by category</h6>
+                    <div class="row g-3 align-items-center">
+                        <div class="col-12 col-md-6"><div class="chart-box" style="height: 240px;"><canvas id="expenseChart"></canvas></div></div>
+                        <div class="col-12 col-md-6">
+                            <table class="table table-dark-custom align-middle mb-0">
+                                <tbody>
+                                <tr th:each="c : ${report.expensesByCategory}">
+                                    <td th:text="${c.category}">Rent</td>
+                                    <td class="text-end">$<span th:text="${#numbers.formatDecimal(c.amount, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(report.expensesByCategory)}">
+                                    <td class="text-center text-secondary py-3">No expenses in this period</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <a th:href="@{/admin/expenses}" class="btn btn-sm btn-outline-warning mt-3">
+                        <i class="fa-solid fa-pen me-1"></i> Manage expenses</a>
+                </div>
+            </div>
+            <div class="col-12 col-xl-6">
+                <div class="card-dark p-3 h-100">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-list-check me-2"></i>Orders placed in this period, by status</h6>
+                    <table class="table table-dark-custom align-middle mb-0">
+                        <tbody>
+                        <tr th:each="s : ${report.statusCounts}">
+                            <td th:text="${#strings.capitalize(#strings.toLowerCase(s.status.name()))}">Pending</td>
+                            <td class="text-end fw-semibold" th:text="${s.count}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <small class="text-secondary d-block mt-2">
+                        Cancelled orders are excluded; Pending and all other order statuses are included.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-secondary small">
+            <i class="fa-solid fa-circle-info me-1"></i>
+            Sales are counted on the day the order was placed. Revenue includes shipping fees.
+            Net profit = revenue &minus; cost of goods &minus; expenses.
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/charts.js}"></script>
+<script th:inline="javascript">
+    var dailyLabels = /*[[${report.dailyLabels}]]*/ [];
+    var dailyRevenue = /*[[${report.dailyRevenue}]]*/ [];
+    var monthLabels = /*[[${report.monthLabels}]]*/ [];
+    var monthRevenue = /*[[${report.monthRevenue}]]*/ [];
+    var monthProfit = /*[[${report.monthProfit}]]*/ [];
+    var topNames = /*[[${report.topProductNames}]]*/ [];
+    var topQuantities = /*[[${report.topProductQuantities}]]*/ [];
+    var expenseNames = /*[[${report.expenseCategoryNames}]]*/ [];
+    var expenseAmounts = /*[[${report.expenseCategoryAmounts}]]*/ [];
+
+    ShopCharts.bars('dailyChart', dailyLabels, dailyRevenue, 'Revenue');
+    ShopCharts.revenueProfit('monthlyChart', monthLabels, monthRevenue, monthProfit);
+    ShopCharts.horizontalBars('topChart', topNames, topQuantities, 'Sold');
+    ShopCharts.doughnut('expenseChart', expenseNames, expenseAmounts, null, true);
+</script>
+</body>
+</html>

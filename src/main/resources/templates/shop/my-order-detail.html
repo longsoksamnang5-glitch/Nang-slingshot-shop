@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop-layout :: head(${order.orderNumber})}"></head>
+<body>
+
+<div th:replace="~{fragments/shop-layout :: navbar('orders')}"></div>
+
+<main class="container py-4">
+
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+        <a th:href="@{/my-orders}" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-arrow-left"></i></a>
+        <h3 class="mb-0" th:text="${order.orderNumber}">ORD-1</h3>
+        <span th:replace="~{fragments/order-badges :: status(${order.status})}"></span>
+        <small class="text-secondary" th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy HH:mm')}">01 Jan 2026</small>
+    </div>
+
+    <!-- Progress -->
+    <div class="card-dark p-4 mb-4">
+        <ol class="order-steps" th:if="${order.step >= 0}">
+            <li th:each="label, st : ${steps}" th:classappend="${st.index <= order.step} ? 'done'">
+                <div class="dot">
+                    <i th:if="${st.index <= order.step}" class="fa-solid fa-check"></i>
+                    <span th:unless="${st.index <= order.step}" th:text="${st.count}">1</span>
+                </div>
+                <div th:text="${label}">Pending</div>
+            </li>
+        </ol>
+        <div class="alert alert-danger mb-0" th:if="${order.step < 0}">
+            <i class="fa-solid fa-ban me-1"></i> This order was cancelled.
+        </div>
+    </div>
+
+    <!-- Payment reminder -->
+    <div class="alert alert-warning" th:if="${order.awaitingPayment}">
+        <i class="fa-solid fa-circle-info me-1"></i>
+        <strong>Payment needed:</strong> you chose <span th:text="${order.paymentMethodLabel}">Bank transfer</span>.
+        <span th:if="${!#strings.isEmpty(shop.paymentInstructions)}" th:text="${shop.paymentInstructions}">Instructions</span>
+        <span th:if="${#strings.isEmpty(shop.paymentInstructions)}">
+            Please send your payment and message us with the order number <strong th:text="${order.orderNumber}">ORD-1</strong>.</span>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Items -->
+        <div class="col-12 col-lg-8">
+            <div class="card-dark p-3">
+                <h6 class="text-gold mb-3"><i class="fa-solid fa-box-open me-2"></i>Items</h6>
+                <div class="table-responsive">
+                    <table class="table table-dark-custom align-middle mb-0">
+                        <thead><tr><th>Product</th><th class="text-end">Price</th><th class="text-end">Qty</th><th class="text-end">Total</th></tr></thead>
+                        <tbody>
+                        <tr th:each="i : ${order.items}">
+                            <td th:text="${i.productName}">Product</td>
+                            <td class="text-end">$<span th:text="${#numbers.formatDecimal(i.unitPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                            <td class="text-end" th:text="${i.quantity}">1</td>
+                            <td class="text-end">$<span th:text="${#numbers.formatDecimal(i.lineTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr><td colspan="3" class="text-end text-secondary">Subtotal</td>
+                            <td class="text-end">$<span th:text="${#numbers.formatDecimal(order.subtotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></td></tr>
+                        <tr><td colspan="3" class="text-end text-secondary">Shipping</td>
+                            <td class="text-end">$<span th:text="${#numbers.formatDecimal(order.shippingFee, 1, 'COMMA', 2, 'POINT')}">0.00</span></td></tr>
+                        <tr><td colspan="3" class="text-end fw-bold">Total</td>
+                            <td class="text-end fw-bold text-gold">$<span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span></td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delivery and payment -->
+        <div class="col-12 col-lg-4">
+            <div class="card-dark p-4 mb-4">
+                <h6 class="text-gold mb-3"><i class="fa-solid fa-truck me-2"></i>Delivery</h6>
+                <div class="mb-2"><span class="text-secondary">Address:</span>
+                    <span th:if="${order.shippingAddress}" th:text="${order.shippingAddress}">Address</span>
+                    <span th:unless="${order.shippingAddress}" class="text-secondary">-</span></div>
+                <div class="mb-2"><span class="text-secondary">Phone:</span>
+                    <span th:if="${order.contactPhone}" th:text="${order.contactPhone}">Phone</span>
+                    <span th:unless="${order.contactPhone}" class="text-secondary">-</span></div>
+                <div th:if="${order.note}"><span class="text-secondary">Note:</span> <span th:text="${order.note}">Note</span></div>
+            </div>
+
+            <div class="card-dark p-4 mb-4">
+                <h6 class="text-gold mb-3"><i class="fa-solid fa-credit-card me-2"></i>Payment</h6>
+                <div class="mb-2"><span class="text-secondary">Method:</span> <span th:text="${order.paymentMethodLabel}">Cash on delivery</span></div>
+                <div class="mb-2"><span class="text-secondary">Status:</span>
+                    <span th:replace="~{fragments/order-badges :: payment(${order.paymentStatus})}"></span></div>
+                <div th:if="${order.paidAt}"><span class="text-secondary">Paid on:</span>
+                    <span th:text="${#temporals.format(order.paidAt, 'dd MMM yyyy HH:mm')}">01 Jan 2026</span></div>
+            </div>
+
+            <div class="card-dark p-4">
+                <a th:if="${order.step >= 0}" th:href="@{/my-orders/{n}/invoice(n=${order.orderNumber})}"
+                   target="_blank" rel="noopener" class="btn btn-outline-warning w-100 mb-3">
+                    <i class="fa-solid fa-file-invoice me-1"></i> View / print invoice</a>
+                <form th:if="${order.canCancel}" th:action="@{/my-orders/{n}/cancel(n=${order.orderNumber})}" method="post"
+                      onsubmit="return confirm('Cancel this order?');" class="mb-3">
+                    <button type="submit" class="btn btn-outline-danger w-100"><i class="fa-solid fa-ban me-1"></i> Cancel order</button>
+                </form>
+                <div class="small text-secondary mb-2">Questions about this order? Mention
+                    <strong class="text-white" th:text="${order.orderNumber}">ORD-1</strong>:</div>
+                <a th:href="${shop.telegramUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-telegram me-1">
+                    <i class="fa-brands fa-telegram me-1"></i> Telegram</a>
+                <a th:href="${shop.facebookUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-facebook">
+                    <i class="fa-brands fa-facebook-f me-1"></i> Facebook</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/shop-layout :: footer}"></div>
+<div th:replace="~{fragments/shop-layout :: contactFloat}"></div>
+<th:block th:replace="~{fragments/shop-layout :: scripts}"></th:block>
+</body>
+</html>

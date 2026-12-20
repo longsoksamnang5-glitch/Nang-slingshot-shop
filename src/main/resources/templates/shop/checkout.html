@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop-layout :: head('Checkout')}"></head>
+<body>
+
+<div th:replace="~{fragments/shop-layout :: navbar('')}"></div>
+
+<main class="container py-4">
+    <h2 class="section-title">Checkout</h2>
+
+    <form th:action="@{/checkout}" th:object="${form}" method="post" id="checkoutForm">
+
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+            <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Delivery and payment -->
+            <div class="col-12 col-lg-7">
+                <div class="card-dark p-4 mb-4">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-truck me-2"></i>Delivery</h6>
+                    <div class="mb-3">
+                        <span class="text-secondary">Ordering as</span>
+                        <strong th:text="${customerName}">Customer</strong>
+                    </div>
+                    <div class="mb-3">
+                        <label for="contactPhone" class="form-label">Contact phone *</label>
+                        <input type="text" id="contactPhone" th:field="*{contactPhone}" maxlength="30" required
+                               class="form-control form-control-dark"
+                               th:classappend="${#fields.hasErrors('contactPhone')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{contactPhone}">Error</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="shippingAddress" class="form-label">Delivery address *</label>
+                        <textarea id="shippingAddress" th:field="*{shippingAddress}" rows="3" maxlength="500" required
+                                  class="form-control form-control-dark"
+                                  th:classappend="${#fields.hasErrors('shippingAddress')} ? 'is-invalid'"></textarea>
+                        <div class="invalid-feedback" th:errors="*{shippingAddress}">Error</div>
+                    </div>
+                    <div>
+                        <label for="note" class="form-label">Note (optional)</label>
+                        <textarea id="note" th:field="*{note}" rows="2" maxlength="500"
+                                  class="form-control form-control-dark"
+                                  th:classappend="${#fields.hasErrors('note')} ? 'is-invalid'"></textarea>
+                        <div class="invalid-feedback" th:errors="*{note}">Error</div>
+                    </div>
+                </div>
+
+                <div class="card-dark p-4">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-credit-card me-2"></i>Payment method</h6>
+                    <select id="paymentMethod" th:field="*{paymentMethod}" class="form-select form-select-dark"
+                            th:classappend="${#fields.hasErrors('paymentMethod')} ? 'is-invalid'">
+                        <option th:each="e : ${paymentOptions}" th:value="${e.key}" th:text="${e.value}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{paymentMethod}">Error</div>
+                    <div class="small text-secondary mt-2" id="paymentHelp">
+                        <span th:if="${!#strings.isEmpty(shop.paymentInstructions)}" th:text="${shop.paymentInstructions}">Instructions</span>
+                        <span th:if="${#strings.isEmpty(shop.paymentInstructions)}">
+                            For bank transfer or ABA Pay, send your payment and message us with the order number.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="col-12 col-lg-5">
+                <div class="card-dark p-4 summary-card">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-receipt me-2"></i>Your order</h6>
+
+                    <div class="d-flex justify-content-between small mb-2" th:each="l : ${cart.lines}">
+                        <span><span th:text="${l.quantity}">1</span> &times; <span th:text="${l.name}">Product</span></span>
+                        <span class="text-nowrap ms-2">$<span th:text="${#numbers.formatDecimal(l.lineTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
+                    </div>
+
+                    <hr class="border-secondary">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-secondary">Subtotal</span>
+                        <span>$<span th:text="${#numbers.formatDecimal(cart.subtotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></span></div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary">Shipping</span>
+                        <span th:if="${cart.shippingFee.signum() > 0}">$<span th:text="${#numbers.formatDecimal(cart.shippingFee, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
+                        <span th:unless="${cart.shippingFee.signum() > 0}" class="text-success">Free</span></div>
+                    <hr class="border-secondary">
+                    <div class="d-flex justify-content-between fs-5 fw-bold">
+                        <span>Total</span>
+                        <span class="text-gold">$<span th:text="${#numbers.formatDecimal(cart.total, 1, 'COMMA', 2, 'POINT')}">0.00</span></span></div>
+
+                    <button type="submit" id="placeOrder" class="btn btn-gold w-100 mt-3 py-2">
+                        <i class="fa-solid fa-check me-1"></i> Place order
+                    </button>
+                    <a th:href="@{/cart}" class="btn btn-outline-secondary w-100 mt-2">Back to cart</a>
+                    <p class="small text-secondary mt-3 mb-0">
+                        Your order is saved as Pending. We confirm it by message, and stock is set aside at that point.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+
+<div th:replace="~{fragments/shop-layout :: footer}"></div>
+<div th:replace="~{fragments/shop-layout :: contactFloat}"></div>
+<th:block th:replace="~{fragments/shop-layout :: scripts}"></th:block>
+
+<script>
+    // Prevent a double click from sending the form twice
+    document.getElementById('checkoutForm').addEventListener('submit', function () {
+        var button = document.getElementById('placeOrder');
+        button.disabled = true;
+        button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Placing order...';
+    });
+</script>
+</body>
+</html>

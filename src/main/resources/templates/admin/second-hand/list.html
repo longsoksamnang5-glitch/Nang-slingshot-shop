@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('second-hand')}"></div>
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar(${pageTitle})}"></div>
+    <main class="page-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div><h1 class="h3 mb-1">Second-hand products</h1><p class="text-secondary mb-0">Manage fixed-price and auction listings.</p></div>
+            <a th:href="@{/admin/second-hand-products/new}" class="btn btn-gold"><i class="fa-solid fa-plus me-2"></i>Add item</a>
+        </div>
+        <form th:action="@{/admin/second-hand-products}" method="get" class="card-dark p-3 mb-4">
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-7">
+                    <label for="keyword" class="form-label">Search</label>
+                    <input id="keyword" name="keyword" th:value="${keyword}" type="search"
+                           class="form-control form-control-dark" placeholder="Name or SKU">
+                </div>
+                <div class="col-8 col-md-3">
+                    <label for="grade" class="form-label">Grade</label>
+                    <select id="grade" name="grade" class="form-select form-select-dark">
+                        <option value="">All grades</option>
+                        <option th:each="item : ${grades}" th:value="${item}" th:text="${#strings.replace(item.name(), '_', ' ')}"
+                                th:selected="${grade == item}"></option>
+                    </select>
+                </div>
+                <div class="col-4 col-md-2 d-grid"><button class="btn btn-gold" type="submit">Search</button></div>
+            </div>
+        </form>
+        <div class="table-responsive card-dark">
+            <table class="table table-dark table-hover align-middle mb-0 auction-table">
+                <thead><tr><th>Product</th><th>Grade</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="product : ${products.content}">
+                    <td><div class="d-flex align-items-center gap-2 min-w-180">
+                        <img th:if="${product.imageUrl != null}" th:src="${product.imageUrl}" th:alt="${product.name}" class="admin-auction-thumb">
+                        <div><span class="fw-semibold d-block" th:text="${product.name}">Product</span><span class="small text-secondary" th:text="${product.sku}">SKU</span></div>
+                    </div></td>
+                    <td><span class="badge auction-grade" th:text="${#strings.replace(product.conditionGrade.name(), '_', ' ')}">GOOD</span></td>
+                    <td>$<span th:text="${#numbers.formatDecimal(product.sellingPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                    <td th:text="${product.stockQuantity}">0</td>
+                    <td><span class="badge bg-secondary" th:text="${product.status.name()}">INACTIVE</span></td>
+                    <td><a class="btn btn-sm btn-outline-warning" th:href="@{/admin/second-hand-products/{id}/edit(id=${product.productId})}">Edit</a></td>
+                </tr>
+                <tr th:if="${products.empty}"><td colspan="6" class="text-center text-secondary py-4">No second-hand products found.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <nav th:if="${products.totalPages > 1}" class="mt-4" aria-label="Second-hand product pages">
+            <ul class="pagination justify-content-center flex-wrap">
+                <li class="page-item" th:classappend="${!products.hasPrevious()} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin/second-hand-products(page=${products.number - 1},keyword=${keyword},grade=${grade})}">Previous</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, products.totalPages - 1)}"
+                    th:classappend="${i == products.number} ? 'active'">
+                    <a class="page-link" th:text="${i + 1}" th:href="@{/admin/second-hand-products(page=${i},keyword=${keyword},grade=${grade})}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${!products.hasNext()} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin/second-hand-products(page=${products.number + 1},keyword=${keyword},grade=${grade})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

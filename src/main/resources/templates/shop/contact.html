@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop-layout :: head('Contact')}"></head>
+<body>
+
+<div th:replace="~{fragments/shop-layout :: navbar('contact')}"></div>
+
+<main class="container py-5">
+    <header class="contact-header text-center mb-5">
+        <p class="section-kicker mb-1">We are here to help</p>
+        <h1 class="section-title">Contact <span th:text="${shop.name}">NANG Slingshot Shop</span></h1>
+        <p class="text-secondary">Questions about a product or an order? Get in touch with us.</p>
+    </header>
+
+    <div class="row g-4 justify-content-center">
+        <div class="col-12 col-lg-7">
+            <div class="card-dark p-4 p-lg-5 h-100">
+                <h2 class="h4 text-gold mb-4">Shop details</h2>
+                <ul class="contact-details list-unstyled mb-4">
+                    <li th:if="${!#strings.isEmpty(shop.phone)}">
+                        <i class="fa-solid fa-phone text-gold"></i>
+                        <a th:href="'tel:' + ${shop.phone}" th:text="${shop.phone}">Phone</a>
+                    </li>
+                    <li th:if="${!#strings.isEmpty(shop.email)}">
+                        <i class="fa-solid fa-envelope text-gold"></i>
+                        <a th:href="'mailto:' + ${shop.email}" th:text="${shop.email}">Email</a>
+                    </li>
+                    <li th:if="${!#strings.isEmpty(shop.address)}">
+                        <i class="fa-solid fa-location-dot text-gold"></i>
+                        <span th:text="${shop.address}">Address</span>
+                    </li>
+                </ul>
+                <p class="text-secondary" th:if="${#strings.isEmpty(shop.phone) and #strings.isEmpty(shop.email) and #strings.isEmpty(shop.address)}">
+                    Send us a message on Facebook or Telegram and we will be glad to help.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:if="${!#strings.isEmpty(shop.facebookUrl)}" th:href="${shop.facebookUrl}"
+                       target="_blank" rel="noopener noreferrer" class="btn btn-facebook">
+                        <i class="fa-brands fa-facebook-f me-2"></i>Message on Facebook
+                    </a>
+                    <a th:if="${!#strings.isEmpty(shop.telegramUrl)}" th:href="${shop.telegramUrl}"
+                       target="_blank" rel="noopener noreferrer" class="btn btn-telegram">
+                        <i class="fa-brands fa-telegram me-2"></i>Chat on Telegram
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-5">
+            <div class="contact-side-card h-100 p-4 p-lg-5">
+                <i class="fa-solid fa-comments text-gold mb-3"></i>
+                <h2 class="h4">Need help choosing?</h2>
+                <p class="text-secondary">
+                    Tell us what you are looking for and our team can help you find the right product.
+                </p>
+                <a th:href="@{/products}" class="btn btn-gold mt-2">Browse products</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/shop-layout :: footer}"></div>
+<div th:replace="~{fragments/shop-layout :: contactFloat}"></div>
+<th:block th:replace="~{fragments/shop-layout :: scripts}"></th:block>
+</body>
+</html>

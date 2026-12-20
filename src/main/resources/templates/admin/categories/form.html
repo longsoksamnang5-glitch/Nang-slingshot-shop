@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('categories')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar(${pageTitle})}"></div>
+
+    <main class="page-body">
+        <div class="card-dark p-4" style="max-width: 640px;">
+            <form th:action="@{${formAction}}" th:object="${category}" method="post">
+
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name *</label>
+                    <input type="text" id="name" th:field="*{name}" maxlength="100" required
+                           class="form-control form-control-dark"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{name}">Error</div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea id="description" th:field="*{description}" rows="3" maxlength="500"
+                              class="form-control form-control-dark"
+                              th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+                    <div class="invalid-feedback" th:errors="*{description}">Error</div>
+                </div>
+
+                <button type="submit" class="btn btn-gold"><i class="fa-solid fa-floppy-disk me-1"></i> Save</button>
+                <a th:href="@{/admin/categories}" class="btn btn-outline-secondary ms-2">Cancel</a>
+            </form>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

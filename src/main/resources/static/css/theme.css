@@ -1,0 +1,54 @@
+:root {
+    --bg-primary: #0D0F1A;
+    --bg-secondary: #171A29;
+    --gold: #D4A017;
+    --gold-dark: #b88913;
+    --text: #ffffff;
+}
+
+body {
+    background: var(--bg-primary);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.text-gold { color: var(--gold) !important; }
+
+.card-dark {
+    background: var(--bg-secondary);
+    border: 1px solid rgba(212, 160, 23, 0.25);
+    border-radius: 14px;
+}
+
+.btn-gold {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--bg-primary);
+    font-weight: 600;
+}
+.btn-gold:hover {
+    background: var(--gold-dark);
+    border-color: var(--gold-dark);
+    color: var(--bg-primary);
+}
+
+.form-control-dark,
+.input-group-text.input-dark {
+    background: var(--bg-primary);
+    border: 1px solid #2a2f45;
+    color: #fff;
+}
+.form-control-dark:focus {
+    background: var(--bg-primary);
+    color: #fff;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 0.2rem rgba(212, 160, 23, 0.25);
+}
+
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}

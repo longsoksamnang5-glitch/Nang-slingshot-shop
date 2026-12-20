@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payments')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('payments')}"></div>
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('Payments')}"></div>
+    <main class="page-body">
+        <div class="row g-3 mb-3">
+            <div class="col-md-4"><div class="card-dark stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <div><div class="stat-label">Paid total</div><div class="stat-value fs-5">$<span th:text="${#numbers.formatDecimal(totals.paid, 1, 'COMMA', 2, 'POINT')}">0.00</span></div></div>
+            </div></div>
+            <div class="col-md-4"><div class="card-dark stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+                <div><div class="stat-label">Unpaid total</div><div class="stat-value fs-5">$<span th:text="${#numbers.formatDecimal(totals.unpaid, 1, 'COMMA', 2, 'POINT')}">0.00</span></div></div>
+            </div></div>
+            <div class="col-md-4"><div class="card-dark stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-rotate-left"></i></div>
+                <div><div class="stat-label">Refunded total</div><div class="stat-value fs-5">$<span th:text="${#numbers.formatDecimal(totals.refunded, 1, 'COMMA', 2, 'POINT')}">0.00</span></div></div>
+            </div></div>
+        </div>
+        <div class="card-dark p-3 mb-3">
+            <form th:action="@{/admin/payments}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label">Search</label>
+                    <input class="form-control form-control-dark" name="keyword" th:value="${keyword}"
+                           placeholder="Order number or customer">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Status</label>
+                    <select class="form-select form-control-dark" name="status">
+                        <option value="">All statuses</option>
+                        <option th:each="option : ${statuses}" th:value="${option}" th:text="${option}"
+                                th:selected="${option == status}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Method</label>
+                    <select class="form-select form-control-dark" name="method">
+                        <option value="">All methods</option>
+                        <option th:each="option : ${methods}" th:value="${option}" th:text="${option}"
+                                th:selected="${option == method}"></option>
+                    </select>
+                </div>
+                <div class="col-md-1"><button class="btn btn-gold w-100" type="submit"><i class="fa-solid fa-filter"></i></button></div>
+            </form>
+        </div>
+        <div class="card-dark p-3">
+            <div class="table-responsive">
+                <table class="table table-dark-custom table-hover align-middle mb-0">
+                    <thead><tr><th>Order</th><th>Customer</th><th>Method</th><th class="text-end">Amount</th><th>Status</th><th>Paid date</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="payment : ${payments.content}">
+                        <td><a class="text-gold text-decoration-none" th:href="@{/admin/orders/{id}(id=${payment.orderId})}"
+                               th:text="${payment.orderNumber}">ORD</a></td>
+                        <td th:text="${payment.customerName}">Customer</td>
+                        <td th:text="${payment.method}">Method</td>
+                        <td class="text-end">$<span th:text="${#numbers.formatDecimal(payment.amount, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                        <td><span class="badge"
+                                  th:classappend="${payment.status.name() == 'PAID'} ? 'bg-success' : (${payment.status.name() == 'REFUNDED'} ? 'bg-secondary' : 'bg-warning text-dark')"
+                                  th:text="${payment.status}">UNPAID</span></td>
+                        <td class="text-nowrap">
+                            <span th:if="${payment.paidAt}" th:text="${#temporals.format(payment.paidAt, 'dd MMM yyyy HH:mm')}">Date</span>
+                            <span th:unless="${payment.paidAt}" class="text-secondary">-</span>
+                        </td>
+                        <td class="text-end">
+                            <form th:if="${payment.status.name() == 'UNPAID'}"
+                                  th:action="@{/admin/payments/{id}/mark-paid(id=${payment.orderId})}"
+                                  method="post" data-confirm="Mark this order as paid?">
+                                <button class="btn btn-sm btn-outline-success" type="submit">Mark as paid</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(payments.content)}"><td colspan="7" class="text-center text-secondary py-4">No payments found</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:if="${payments.totalPages > 1}" class="mt-3">
+                <ul class="pagination justify-content-center mb-0 flex-wrap">
+                    <li class="page-item" th:classappend="${payments.page == 0} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/payments(page=${payments.page - 1}, keyword=${keyword}, status=${status}, method=${method})}">&laquo;</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, payments.totalPages - 1)}"
+                        th:classappend="${i == payments.page} ? 'active'">
+                        <a class="page-link" th:text="${i + 1}"
+                           th:href="@{/admin/payments(page=${i}, keyword=${keyword}, status=${status}, method=${method})}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${payments.page + 1 >= payments.totalPages} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/payments(page=${payments.page + 1}, keyword=${keyword}, status=${status}, method=${method})}">&raquo;</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

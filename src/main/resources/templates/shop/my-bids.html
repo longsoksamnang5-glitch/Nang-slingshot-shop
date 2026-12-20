@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop-layout :: head('My bids')}"></head>
+<body>
+<div th:replace="~{fragments/shop-layout :: navbar('bids')}"></div>
+<main class="container py-4 py-lg-5">
+    <header class="mb-4">
+        <p class="section-kicker mb-1">Your activity</p>
+        <h1 class="section-title mb-2">My bids and wins</h1>
+        <p class="text-secondary mb-0">Track auctions, current bidding status and purchase deadlines.</p>
+    </header>
+    <section class="mb-5">
+        <h2 class="h4 mb-3">Auctions you bid on</h2>
+        <div class="table-responsive card-dark">
+            <table class="table table-dark table-hover align-middle mb-0 auction-table">
+                <thead><tr><th>Item</th><th>Your highest bid</th><th>Current price</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="item : ${bids.content}">
+                    <td><a class="text-white" th:href="@{/auctions/{id}(id=${item.auctionId})}" th:text="${item.productName}">Item</a></td>
+                    <td>$<span th:text="${#numbers.formatDecimal(item.myHighestBid, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                    <td>$<span th:text="${#numbers.formatDecimal(item.currentPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                    <td><span class="badge" th:classappend="${item.status == 'WINNING' or item.status == 'WON'} ? 'bg-success' : (${item.status == 'OUTBID'} ? 'bg-danger' : 'bg-secondary')"
+                              th:text="${#strings.capitalize(#strings.toLowerCase(item.status))}">Outbid</span></td>
+                    <td><a class="btn btn-sm btn-outline-warning" th:href="@{/auctions/{id}(id=${item.auctionId})}">View</a></td>
+                </tr>
+                <tr th:if="${bids.empty}"><td colspan="5" class="text-center text-secondary py-4">You have not placed any bids yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section>
+        <h2 class="h4 mb-3">Your wins</h2>
+        <div class="table-responsive card-dark">
+            <table class="table table-dark table-hover align-middle mb-0 auction-table">
+                <thead><tr><th>Item</th><th>Winning amount</th><th>Status</th><th>Payment deadline</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="win : ${wins.content}">
+                    <td th:text="${win.productName}">Item</td>
+                    <td>$<span th:text="${#numbers.formatDecimal(win.winningAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                    <td><span class="badge bg-warning text-dark" th:text="${#strings.replace(win.status.name(), '_', ' ')}">Awaiting payment</span></td>
+                    <td th:text="${win.paymentDeadline == null ? '-' : #temporals.format(win.paymentDeadline, 'dd MMM yyyy, HH:mm')}">Deadline</td>
+                    <td>
+                        <a th:if="${win.status.name() == 'PENDING_PAYMENT' and win.orderNumber == null}"
+                           class="btn btn-sm btn-gold" th:href="@{/auction-winners/{id}/purchase(id=${win.auctionId})}">Complete purchase</a>
+                        <a th:if="${win.orderNumber != null}" class="btn btn-sm btn-outline-warning"
+                           th:href="@{/my-orders/{orderNumber}(orderNumber=${win.orderNumber})}">View order</a>
+                        <span th:if="${win.status.name() != 'PENDING_PAYMENT' and win.orderNumber == null}"
+                              class="text-secondary small">No action needed</span>
+                    </td>
+                </tr>
+                <tr th:if="${wins.empty}"><td colspan="5" class="text-center text-secondary py-4">No auction wins yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/shop-layout :: footer}"></div>
+<div th:replace="~{fragments/shop-layout :: contactFloat}"></div>
+<th:block th:replace="~{fragments/shop-layout :: scripts}"></th:block>
+</body>
+</html>

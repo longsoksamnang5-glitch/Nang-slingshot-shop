@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('auctions')}"></div>
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar(${pageTitle})}"></div>
+    <main class="page-body">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <div>
+                <h1 class="h3 mb-1" th:text="${pageTitle}">Auction</h1>
+                <p class="text-secondary mb-0">Date and time values use <span th:text="${shopTimeZone}">Asia/Phnom_Penh</span>.</p>
+            </div>
+            <a th:href="@{/admin/auctions}" class="btn btn-outline-secondary">Back to auctions</a>
+        </div>
+        <form th:action="@{${formAction}}" th:object="${auctionForm}" method="post" enctype="multipart/form-data"
+              class="card-dark p-3 p-lg-4 auction-admin-form" id="auction-admin-form">
+            <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                <p class="mb-0" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+            </div>
+            <h2 class="h5 mb-3">Item details</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-md-6">
+                    <label for="itemName" class="form-label">Item name</label>
+                    <input id="itemName" th:field="*{itemName}" maxlength="150"
+                           class="form-control form-control-dark" required>
+                    <div class="field-error" th:errors="*{itemName}"></div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="categoryId" class="form-label">Category</label>
+                    <select id="categoryId" th:field="*{categoryId}" class="form-select form-select-dark" required>
+                        <option value="">Choose category</option>
+                        <option th:each="category : ${categories}" th:value="${category.id}"
+                                th:text="${category.name}"></option>
+                    </select>
+                    <div class="field-error" th:errors="*{categoryId}"></div>
+                </div>
+                <div class="col-12">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea id="description" th:field="*{description}" maxlength="2000" rows="3"
+                              class="form-control form-control-dark" required></textarea>
+                    <div class="field-error" th:errors="*{description}"></div>
+                </div>
+                <div class="col-12">
+                    <label for="image" class="form-label" th:text="${editMode ? 'Replace item image (optional)' : 'Item image'}">Item image</label>
+                    <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp"
+                           class="form-control form-control-dark" th:required="${!editMode}">
+                    <div class="small text-secondary mt-1">JPG, PNG, GIF or WEBP; maximum 5 MB.</div>
+                    <div class="field-error" th:if="${#fields.hasGlobalErrors()}">
+                        <span th:each="error : ${#fields.globalErrors()}"
+                              th:if="${#strings.contains(error, 'image')}"
+                              th:text="${error}"></span>
+                    </div>
+                    <img th:if="${editMode and auctionForm.currentImageUrl != null}"
+                         th:src="${auctionForm.currentImageUrl}" alt="Current item image"
+                         class="admin-auction-thumb mt-2">
+                </div>
+            </div>
+            <h2 class="h5 mb-3">Bidding details</h2>
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label for="startingPrice" class="form-label">Starting price (USD)</label>
+                    <input id="startingPrice" th:field="*{startingPrice}" type="number" min="0.01" step="0.01"
+                           class="form-control form-control-dark" required>
+                    <div class="field-error" th:errors="*{startingPrice}"></div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="reservePrice" class="form-label">Reserve price (optional)</label>
+                    <input id="reservePrice" th:field="*{reservePrice}" type="number" min="0" step="0.01"
+                           class="form-control form-control-dark">
+                    <div class="field-error" th:errors="*{reservePrice}"></div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="minIncrement" class="form-label">Minimum bid increment (USD)</label>
+                    <input id="minIncrement" th:field="*{minIncrement}" type="number" min="0.01" step="0.01"
+                           class="form-control form-control-dark" required>
+                    <div class="field-error" th:errors="*{minIncrement}"></div>
+                    <div class="small text-secondary mt-1" id="increment-preview">A bid must be at least the starting price.</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="buyNowPrice" class="form-label">Buy-now price (optional)</label>
+                    <input id="buyNowPrice" th:field="*{buyNowPrice}" type="number" min="0.01" step="0.01"
+                           class="form-control form-control-dark">
+                    <div class="field-error" th:errors="*{buyNowPrice}"></div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="startTime" class="form-label">Start time (local)</label>
+                    <input id="startTime" th:field="*{startTime}" type="datetime-local"
+                           class="form-control form-control-dark" required>
+                    <div class="field-error" th:errors="*{startTime}"></div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="endTime" class="form-label">End time (local)</label>
+                    <input id="endTime" th:field="*{endTime}" type="datetime-local"
+                           class="form-control form-control-dark" required>
+                    <div class="field-error" th:errors="*{endTime}"></div>
+                    <div class="field-error" th:errors="*{endTimeAfterStartTime}"></div>
+                </div>
+            </div>
+            <div class="small text-secondary mt-3">
+                Auctions run for at least 1 hour and no more than 30 days. A last-minute bid can extend the closing time.
+            </div>
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-gold" type="submit" data-single-submit
+                        th:text="${editMode ? 'Save changes' : 'Create auction'}">Create auction</button>
+                <a class="btn btn-outline-secondary" th:href="@{/admin/auctions}">Cancel</a>
+            </div>
+        </form>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/auction.js}" defer></script>
+</body>
+</html>

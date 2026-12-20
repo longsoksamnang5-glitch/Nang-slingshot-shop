@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop-layout :: head(${product.name})}"></head>
+<body>
+
+<div th:replace="~{fragments/shop-layout :: navbar('shop')}"></div>
+
+<main class="container py-4">
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a class="text-gold text-decoration-none" th:href="@{/products}">Shop</a></li>
+            <li class="breadcrumb-item"><a class="text-gold text-decoration-none"
+                                           th:href="@{/products(categoryId=${product.categoryId})}" th:text="${product.categoryName}">Category</a></li>
+            <li class="breadcrumb-item active text-secondary" aria-current="page" th:text="${product.name}">Product</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-12 col-md-6">
+            <img th:if="${product.imageUrl}" th:src="@{${product.imageUrl}}" th:alt="${product.name}" class="detail-image">
+            <div th:unless="${product.imageUrl}" class="detail-image-empty"><i class="fa-solid fa-image"></i></div>
+        </div>
+
+        <div class="col-12 col-md-6">
+            <span class="badge bg-secondary mb-2" th:text="${product.categoryName}">Category</span>
+            <h1 class="h2 fw-bold" th:text="${product.name}">Product name</h1>
+            <div class="text-secondary mb-3">Code: <span th:text="${product.sku}">SKU</span></div>
+
+            <div class="detail-price mb-2">$<span th:text="${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+
+            <div class="mb-3">
+                <span th:if="${product.inStock and !product.lowStock}" class="badge bg-success fs-6">
+                    <i class="fa-solid fa-circle-check me-1"></i> In stock</span>
+                <span th:if="${product.lowStock}" class="badge bg-warning text-dark fs-6">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> Only <span th:text="${product.stock}">3</span> left</span>
+                <span th:unless="${product.inStock}" class="badge bg-danger fs-6">
+                    <i class="fa-solid fa-ban me-1"></i> Out of stock</span>
+            </div>
+
+            <p class="detail-description" th:if="${!#strings.isEmpty(product.description)}" th:text="${product.description}">Description</p>
+
+            <!-- Add to cart -->
+            <form th:if="${product.inStock}" th:action="@{/cart/add}" method="post"
+                  class="d-flex flex-wrap gap-2 align-items-end my-4">
+                <input type="hidden" name="productId" th:value="${product.id}">
+                <div>
+                    <label for="quantity" class="form-label mb-1">Quantity</label>
+                    <input type="number" id="quantity" name="quantity" value="1" min="1" step="1"
+                           class="form-control form-control-dark" style="width: 110px;">
+                </div>
+                <button type="submit" class="btn btn-gold btn-lg"><i class="fa-solid fa-cart-plus me-2"></i>Add to cart</button>
+            </form>
+            <div th:unless="${product.inStock}" class="alert alert-secondary my-4">
+                This product is out of stock right now. Message us to ask when it will be back.
+            </div>
+
+            <div class="card-dark p-3">
+                <div class="fw-semibold mb-1"><i class="fa-solid fa-comments text-gold me-2"></i>Questions about this product?</div>
+                <p class="text-secondary small mb-3">
+                    Message us and mention the code <strong class="text-white" th:text="${product.sku}">SKU</strong>.
+                </p>
+                <a th:href="${shop.telegramUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-telegram me-1">
+                    <i class="fa-brands fa-telegram me-1"></i> Telegram</a>
+                <a th:href="${shop.facebookUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-facebook">
+                    <i class="fa-brands fa-facebook-f me-1"></i> Facebook</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related -->
+    <section class="mt-5" th:if="${!#lists.isEmpty(related)}">
+        <h3 class="section-title">You may also like</h3>
+        <div class="row row-cols-2 row-cols-md-4 g-3">
+            <th:block th:each="p : ${related}">
+                <div th:replace="~{fragments/shop-layout :: productCard(${p})}"></div>
+            </th:block>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/shop-layout :: footer}"></div>
+<div th:replace="~{fragments/shop-layout :: contactFloat}"></div>
+<th:block th:replace="~{fragments/shop-layout :: scripts}"></th:block>
+</body>
+</html>

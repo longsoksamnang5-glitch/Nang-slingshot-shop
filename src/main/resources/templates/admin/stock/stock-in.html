@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stock In')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('stock-in')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('Stock In')}"></div>
+
+    <main class="page-body">
+        <div class="row g-4">
+
+            <div class="col-12 col-lg-8">
+                <div class="card-dark p-4">
+                    <form th:action="@{/admin/stock-in}" th:object="${form}" method="post">
+
+                        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                            <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+                        </div>
+                        <div class="alert alert-warning" th:if="${#lists.isEmpty(suppliers)}">
+                            There are no suppliers yet.
+                            <a th:href="@{/admin/suppliers}" class="alert-link">Add a supplier first</a>.
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="productId" class="form-label">Product *</label>
+                                <select id="productId" th:field="*{productId}" required
+                                        class="form-select form-select-dark"
+                                        th:classappend="${#fields.hasErrors('productId')} ? 'is-invalid'">
+                                    <option value="">-- Choose product --</option>
+                                    <option th:each="p : ${products}" th:value="${p.id}"
+                                            th:text="${p.name + ' (' + p.sku + ') - stock ' + p.stock}"
+                                            th:data-stock="${p.stock}" th:data-cost="${p.costPrice}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{productId}">Error</div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label for="supplierId" class="form-label">Supplier *</label>
+                                <select id="supplierId" th:field="*{supplierId}" required
+                                        class="form-select form-select-dark"
+                                        th:classappend="${#fields.hasErrors('supplierId')} ? 'is-invalid'">
+                                    <option value="">-- Choose supplier --</option>
+                                    <option th:each="s : ${suppliers}" th:value="${s.id}" th:text="${s.name}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{supplierId}">Error</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="movementDate" class="form-label">Date received *</label>
+                                <input type="date" id="movementDate" th:field="*{movementDate}" required
+                                       class="form-control form-control-dark"
+                                       th:classappend="${#fields.hasErrors('movementDate')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{movementDate}">Error</div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label for="quantity" class="form-label">Quantity *</label>
+                                <input type="number" id="quantity" th:field="*{quantity}" min="1" step="1" required
+                                       class="form-control form-control-dark"
+                                       th:classappend="${#fields.hasErrors('quantity')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{quantity}">Error</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="unitCost" class="form-label">Purchase cost per unit ($) *</label>
+                                <input type="number" id="unitCost" th:field="*{unitCost}" min="0" step="0.01" required
+                                       class="form-control form-control-dark"
+                                       th:classappend="${#fields.hasErrors('unitCost')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{unitCost}">Error</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="note" class="form-label">Note</label>
+                                <textarea id="note" th:field="*{note}" rows="2" maxlength="500"
+                                          class="form-control form-control-dark"
+                                          th:classappend="${#fields.hasErrors('note')} ? 'is-invalid'"></textarea>
+                                <div class="invalid-feedback" th:errors="*{note}">Error</div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input type="checkbox" id="updateCostPrice" th:field="*{updateCostPrice}" class="form-check-input">
+                                    <label for="updateCostPrice" class="form-check-label text-secondary">
+                                        Update the product's cost price (weighted average of old stock and this purchase)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-gold"><i class="fa-solid fa-circle-arrow-down me-1"></i> Add stock</button>
+                            <a th:href="@{/admin/inventory}" class="btn btn-outline-secondary ms-2">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-4">
+                <div class="card-dark p-4">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-calculator me-2"></i>Preview</h6>
+                    <div id="stockInfo" class="text-secondary">Choose a product</div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    (function () {
+        var select = document.getElementById('productId');
+        var qty = document.getElementById('quantity');
+        var cost = document.getElementById('unitCost');
+        var info = document.getElementById('stockInfo');
+
+        function refresh(prefill) {
+            var opt = select.options[select.selectedIndex];
+            if (!opt || !opt.dataset.stock) { info.textContent = 'Choose a product'; return; }
+            var stock = parseInt(opt.dataset.stock, 10);
+            var q = parseInt(qty.value, 10) || 0;
+            info.innerHTML = 'Current stock: <strong class="text-white">' + stock + '</strong><br>' +
+                             'After this purchase: <strong class="text-success">' + (stock + q) + '</strong>';
+            if (prefill && cost.value === '') { cost.value = opt.dataset.cost; }
+        }
+        select.addEventListener('change', function () { refresh(true); });
+        qty.addEventListener('input', function () { refresh(false); });
+        refresh(false);
+    })();
+</script>
+</body>
+</html>

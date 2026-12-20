@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home Cover')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('cover')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('Home Cover')}"></div>
+
+    <main class="page-body">
+        <div class="alert alert-danger" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+        <div class="alert alert-success" role="status" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+        <div class="row g-4">
+            <div class="col-12 col-xl-7">
+                <div class="card-dark p-4">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-image me-2"></i>Current desktop cover</h6>
+                    <img th:src="${coverImages.desktopUrl}" alt="Current home page desktop cover"
+                         class="img-fluid rounded w-100" style="max-height: 320px; object-fit: cover;">
+                </div>
+                <div class="card-dark p-4 mt-4">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-mobile-screen me-2"></i>Current mobile cover</h6>
+                    <img th:src="${coverImages.mobileUrl}" alt="Current home page mobile cover"
+                         class="img-fluid rounded w-100" style="max-height: 260px; object-fit: cover;">
+                </div>
+            </div>
+            <div class="col-12 col-xl-5">
+                <div class="card-dark p-4">
+                    <h6 class="text-gold mb-3">Upload cover images</h6>
+                    <p class="text-secondary small">
+                        JPG, PNG or WEBP, up to 5 MB per file. Leave a field empty to keep its current image.
+                    </p>
+                    <form th:action="@{/admin/cover}" method="post" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="desktopImage" class="form-label">Desktop cover</label>
+                            <input id="desktopImage" name="desktopImage" type="file"
+                                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                   class="form-control form-control-dark">
+                        </div>
+                        <div class="mb-3">
+                            <label for="mobileImage" class="form-label">Mobile cover (optional)</label>
+                            <input id="mobileImage" name="mobileImage" type="file"
+                                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                   class="form-control form-control-dark">
+                        </div>
+                        <button type="submit" class="btn btn-gold">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> Save cover
+                        </button>
+                    </form>
+                    <hr class="border-secondary my-4">
+                    <form th:action="@{/admin/cover/reset}" method="post"
+                          data-confirm="Reset the home cover to the default image?">
+                        <button type="submit" class="btn btn-outline-warning">
+                            <i class="fa-solid fa-rotate-left me-1"></i> Reset to default
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

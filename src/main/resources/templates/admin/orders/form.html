@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('New Order')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('orders')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('New Order')}"></div>
+
+    <main class="page-body">
+        <form th:action="@{/admin/orders}" th:object="${form}" method="post">
+
+            <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+            </div>
+
+            <div class="row g-4">
+
+                <!-- Left: customer + items -->
+                <div class="col-12 col-xl-8">
+
+                    <div class="card-dark p-4 mb-4">
+                        <h6 class="text-gold mb-3"><i class="fa-solid fa-user me-2"></i>Customer</h6>
+                        <select id="customerId" th:field="*{customerId}" class="form-select form-select-dark mb-3">
+                            <option value="">-- New customer --</option>
+                            <option th:each="c : ${customers}" th:value="${c.id}"
+                                    th:text="${c.fullName + ' (' + c.phone + ')'}"></option>
+                        </select>
+                        <div id="newCustomerFields" class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label for="newCustomerName" class="form-label">Full name *</label>
+                                <input type="text" id="newCustomerName" th:field="*{newCustomerName}" maxlength="150"
+                                       class="form-control form-control-dark"
+                                       th:classappend="${#fields.hasErrors('newCustomerName')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{newCustomerName}">Error</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="newCustomerPhone" class="form-label">Phone *</label>
+                                <input type="text" id="newCustomerPhone" th:field="*{newCustomerPhone}" maxlength="30"
+                                       class="form-control form-control-dark"
+                                       th:classappend="${#fields.hasErrors('newCustomerPhone')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{newCustomerPhone}">Error</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-dark p-4">
+                        <h6 class="text-gold mb-3"><i class="fa-solid fa-box-open me-2"></i>Items</h6>
+                        <div class="table-responsive">
+                            <table class="table table-dark-custom align-middle mb-2">
+                                <thead>
+                                <tr><th style="min-width: 260px;">Product</th><th style="width: 130px;">Quantity</th>
+                                    <th class="text-end" style="width: 130px;">Line total</th><th style="width: 50px;"></th></tr>
+                                </thead>
+                                <tbody id="itemRows">
+                                <tr class="item-row" th:each="line, st : *{lines}">
+                                    <td>
+                                        <select th:field="*{lines[__${st.index}__].productId}"
+                                                class="form-select form-select-dark item-product">
+                                            <option value="">-- Choose product --</option>
+                                            <option th:each="p : ${products}" th:value="${p.id}"
+                                                    th:text="${p.name + ' (' + p.sku + ') - stock ' + p.stock}"
+                                                    th:data-price="${p.price}" th:data-stock="${p.stock}"></option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="number" th:field="*{lines[__${st.index}__].quantity}"
+                                               min="1" step="1" class="form-control form-control-dark item-qty">
+                                    </td>
+                                    <td class="text-end item-total">$0.00</td>
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-danger remove-row" title="Remove">
+                                            <i class="fa-solid fa-xmark"></i></button>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" id="addRow" class="btn btn-sm btn-outline-warning">
+                            <i class="fa-solid fa-plus me-1"></i> Add item
+                        </button>
+                        <small class="text-secondary d-block mt-2">
+                            Stock is not reserved. It is deducted when the order is confirmed.
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Right: delivery, payment, summary -->
+                <div class="col-12 col-xl-4">
+                    <div class="card-dark p-4 mb-4">
+                        <h6 class="text-gold mb-3"><i class="fa-solid fa-truck me-2"></i>Delivery &amp; payment</h6>
+
+                        <div class="mb-3">
+                            <label for="paymentMethod" class="form-label">Payment method *</label>
+                            <select id="paymentMethod" th:field="*{paymentMethod}" class="form-select form-select-dark">
+                                <option th:each="m : ${paymentMethods}" th:value="${m}"
+                                        th:text="${#strings.replace(m.name(), '_', ' ')}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="shippingFee" class="form-label">Shipping fee ($) *</label>
+                            <input type="number" id="shippingFee" th:field="*{shippingFee}" step="0.01" min="0" required
+                                   class="form-control form-control-dark"
+                                   th:classappend="${#fields.hasErrors('shippingFee')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{shippingFee}">Error</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="shippingAddress" class="form-label">Shipping address</label>
+                            <textarea id="shippingAddress" th:field="*{shippingAddress}" rows="2" maxlength="500"
+                                      class="form-control form-control-dark"
+                                      th:classappend="${#fields.hasErrors('shippingAddress')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:errors="*{shippingAddress}">Error</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactPhone" class="form-label">Contact phone</label>
+                            <input type="text" id="contactPhone" th:field="*{contactPhone}" maxlength="30"
+                                   class="form-control form-control-dark"
+                                   th:classappend="${#fields.hasErrors('contactPhone')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{contactPhone}">Error</div>
+                        </div>
+                        <div>
+                            <label for="note" class="form-label">Note</label>
+                            <textarea id="note" th:field="*{note}" rows="2" maxlength="500"
+                                      class="form-control form-control-dark"
+                                      th:classappend="${#fields.hasErrors('note')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:errors="*{note}">Error</div>
+                        </div>
+                    </div>
+
+                    <div class="card-dark p-4">
+                        <h6 class="text-gold mb-3"><i class="fa-solid fa-calculator me-2"></i>Summary</h6>
+                        <div class="d-flex justify-content-between mb-1"><span class="text-secondary">Subtotal</span><span id="sumSubtotal">$0.00</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-secondary">Shipping</span><span id="sumShipping">$0.00</span></div>
+                        <hr class="border-secondary">
+                        <div class="d-flex justify-content-between fs-5 fw-bold"><span>Total</span><span class="text-gold" id="sumTotal">$0.00</span></div>
+                        <button type="submit" class="btn btn-gold w-100 mt-3">
+                            <i class="fa-solid fa-check me-1"></i> Create order
+                        </button>
+                        <a th:href="@{/admin/orders}" class="btn btn-outline-secondary w-100 mt-2">Cancel</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Template for new item rows -->
+        <template id="rowTemplate">
+            <tr class="item-row">
+                <td>
+                    <select name="lines[__INDEX__].productId" class="form-select form-select-dark item-product">
+                        <option value="">-- Choose product --</option>
+                        <option th:each="p : ${products}" th:value="${p.id}"
+                                th:text="${p.name + ' (' + p.sku + ') - stock ' + p.stock}"
+                                th:data-price="${p.price}" th:data-stock="${p.stock}"></option>
+                    </select>
+                </td>
+                <td><input type="number" name="lines[__INDEX__].quantity" min="1" step="1"
+                           class="form-control form-control-dark item-qty"></td>
+                <td class="text-end item-total">$0.00</td>
+                <td class="text-end">
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-row" title="Remove">
+                        <i class="fa-solid fa-xmark"></i></button>
+                </td>
+            </tr>
+        </template>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    (function () {
+        var tbody = document.getElementById('itemRows');
+        var template = document.getElementById('rowTemplate');
+        var shippingInput = document.getElementById('shippingFee');
+        var nextIndex = tbody.querySelectorAll('tr.item-row').length;
+
+        function money(n) {
+            return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        function recalc() {
+            var subtotal = 0;
+            tbody.querySelectorAll('tr.item-row').forEach(function (row) {
+                var select = row.querySelector('.item-product');
+                var qtyInput = row.querySelector('.item-qty');
+                var opt = select.options[select.selectedIndex];
+                var price = opt && opt.dataset.price ? parseFloat(opt.dataset.price) : 0;
+                var qty = parseInt(qtyInput.value, 10) || 0;
+                if (opt && opt.dataset.stock) { qtyInput.max = opt.dataset.stock; } else { qtyInput.removeAttribute('max'); }
+                var line = price * qty;
+                row.querySelector('.item-total').textContent = money(line);
+                subtotal += line;
+            });
+            var shipping = parseFloat(shippingInput.value) || 0;
+            document.getElementById('sumSubtotal').textContent = money(subtotal);
+            document.getElementById('sumShipping').textContent = money(shipping);
+            document.getElementById('sumTotal').textContent = money(subtotal + shipping);
+        }
+
+        tbody.addEventListener('input', recalc);
+        tbody.addEventListener('change', recalc);
+        shippingInput.addEventListener('input', recalc);
+
+        document.getElementById('addRow').addEventListener('click', function () {
+            var row = template.content.firstElementChild.cloneNode(true);
+            row.querySelectorAll('[name]').forEach(function (el) {
+                el.name = el.name.replace('__INDEX__', nextIndex);
+            });
+            nextIndex++;
+            tbody.appendChild(row);
+            recalc();
+        });
+
+        tbody.addEventListener('click', function (e) {
+            var button = e.target.closest('.remove-row');
+            if (!button) { return; }
+            var rows = tbody.querySelectorAll('tr.item-row');
+            var row = button.closest('tr');
+            if (rows.length > 1) {
+                row.remove();
+            } else {
+                row.querySelector('.item-product').value = '';
+                row.querySelector('.item-qty').value = '';
+            }
+            recalc();
+        });
+
+        // New customer fields are only needed when no existing customer is chosen
+        var customerSelect = document.getElementById('customerId');
+        var newFields = document.getElementById('newCustomerFields');
+        function toggleCustomer() {
+            var isNew = customerSelect.value === '';
+            newFields.classList.toggle('d-none', !isNew);
+            newFields.querySelectorAll('input').forEach(function (i) { i.required = isNew; });
+        }
+        customerSelect.addEventListener('change', toggleCustomer);
+        toggleCustomer();
+
+        recalc();
+    })();
+</script>
+</body>
+</html>

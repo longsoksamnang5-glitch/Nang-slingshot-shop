@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Add Staff Account')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('users')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('Add Staff Account')}"></div>
+
+    <main class="page-body">
+        <div class="card-dark p-4" style="max-width: 720px;">
+            <form th:action="@{/admin/users}" th:object="${form}" method="post">
+
+                <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                    <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label for="fullName" class="form-label">Full name *</label>
+                        <input type="text" id="fullName" th:field="*{fullName}" maxlength="150" required
+                               class="form-control form-control-dark"
+                               th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{fullName}">Error</div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label for="username" class="form-label">Username *</label>
+                        <input type="text" id="username" th:field="*{username}" minlength="3" maxlength="50" required
+                               autocomplete="off" class="form-control form-control-dark"
+                               th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{username}">Error</div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="role" class="form-label">Role *</label>
+                        <select id="role" th:field="*{role}" class="form-select form-select-dark"
+                                th:classappend="${#fields.hasErrors('role')} ? 'is-invalid'">
+                            <option th:each="r : ${assignableRoles}" th:value="${r}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(r.name()))}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{role}">Error</div>
+                        <small class="text-secondary">
+                            Staff manage products, stock, orders, customers, reports and expenses.
+                            Admin can also manage accounts and settings.
+                        </small>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="password" class="form-label">Password *</label>
+                        <input type="password" id="password" th:field="*{password}" minlength="8" maxlength="72" required
+                               autocomplete="new-password" class="form-control form-control-dark"
+                               th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{password}">Error</div>
+                        <small class="text-secondary">8+ characters, with a letter and a number.</small>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label for="confirmPassword" class="form-label">Repeat password *</label>
+                        <input type="password" id="confirmPassword" th:field="*{confirmPassword}" maxlength="72" required
+                               autocomplete="new-password" class="form-control form-control-dark"
+                               th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{confirmPassword}">Error</div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-gold"><i class="fa-solid fa-user-plus me-1"></i> Create account</button>
+                    <a th:href="@{/admin/users}" class="btn btn-outline-secondary ms-2">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop-layout :: head('Home')}"></head>
+<body>
+
+<div th:replace="~{fragments/shop-layout :: navbar('home')}"></div>
+
+<main>
+    <section class="cover">
+        <picture class="cover-media">
+            <source media="(max-width: 575.98px)" th:srcset="${coverMobileUrl}">
+            <source media="(min-width: 576px)" th:srcset="${coverDesktopUrl}">
+            <source media="(max-width: 575.98px)" th:srcset="@{/images/cover-mobile.jpg}">
+            <img th:src="@{/images/cover.jpg}" width="1920" height="420"
+                 fetchpriority="high" alt="NANG Slingshot Shop products"
+                 onerror="const mobileSource = this.parentElement.querySelector('source'); if (mobileSource &amp;&amp; window.matchMedia(mobileSource.media).matches &amp;&amp; mobileSource.srcset) { mobileSource.removeAttribute('srcset'); this.src='/images/cover.jpg'; } else { this.style.display='none'; }">
+        </picture>
+        <div class="cover-content container">
+            <div class="cover-copy">
+                <h1 class="cover-title" th:text="${shop.name}">NANG Slingshot Shop</h1>
+                <p class="cover-tagline">Slingshots and accessories for every shot</p>
+                <div class="cover-actions">
+                    <a th:href="@{/products}" class="btn btn-gold cover-shop-button">
+                        Shop now <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
+                    </a>
+                    <a th:href="${shop.telegramUrl}" target="_blank" rel="noopener"
+                       class="btn btn-outline-light cover-chat-button">
+                        <i class="fa-brands fa-telegram me-1" aria-hidden="true"></i> Chat with us
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="categories" class="container py-5" th:if="${!#lists.isEmpty(categories)}">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <p class="section-kicker mb-1">Shop by category</p>
+                <h2 class="section-title mb-0">Find what you need</h2>
+            </div>
+            <a th:href="@{/products}" class="text-gold text-decoration-none">View all products <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="cat-strip-viewport">
+            <div class="cat-strip" role="list" aria-label="Shop categories">
+                <a th:href="@{/products}" class="cat-chip text-decoration-none" role="listitem">
+                    <i class="fa-solid fa-store cat-chip-icon" aria-hidden="true"></i>
+                    <span class="cat-chip-name">All</span>
+                </a>
+                <a th:each="category : ${categories}"
+                   th:href="@{/products(categoryId=${category.id})}"
+                   class="cat-chip text-decoration-none" role="listitem">
+                    <i class="fa-solid fa-box-open cat-chip-icon" aria-hidden="true"></i>
+                    <span class="cat-chip-name" th:text="${category.name}">Category</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="container pb-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <p class="section-kicker mb-1">Shop the collection</p>
+                <h2 class="section-title mb-0">Featured products</h2>
+            </div>
+            <a th:href="@{/products}" class="text-gold text-decoration-none">Browse the shop <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
+            <th:block th:each="product : ${featuredProducts}">
+                <div th:replace="~{fragments/shop-layout :: productCard(${product})}"></div>
+            </th:block>
+            <div class="col-12 text-center text-secondary py-4" th:if="${#lists.isEmpty(featuredProducts)}">
+                There are no products to show yet. Please check back soon.
+            </div>
+        </div>
+    </section>
+
+    <section class="container pb-5" th:if="${!#lists.isEmpty(featuredSecondHandProducts)}">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <p class="section-kicker mb-1">Pre-owned and ready for another adventure</p>
+                <h2 class="section-title mb-0">Second-hand finds</h2>
+            </div>
+            <a th:href="@{/second-hand}" class="text-gold text-decoration-none">
+                Browse all second-hand <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
+            <article class="col" th:each="product : ${featuredSecondHandProducts}">
+                <a class="auction-card h-100" th:href="@{/second-hand/{id}(id=${product.productId})}">
+                    <div class="auction-card-image">
+                        <img th:if="${product.imageUrl != null}" th:src="${product.imageUrl}"
+                             th:alt="${product.name}" loading="lazy">
+                        <div th:unless="${product.imageUrl != null}" class="auction-image-placeholder">
+                            <i class="fa-solid fa-recycle" aria-hidden="true"></i>
+                        </div>
+                        <span class="badge auction-grade"
+                              th:text="${#strings.replace(product.conditionGrade.name(), '_', ' ')}">GOOD</span>
+                    </div>
+                    <div class="auction-card-body">
+                        <span class="auction-category" th:text="${product.categoryName}">Category</span>
+                        <h3 class="h6 mt-1 mb-2" th:text="${product.name}">Product</h3>
+                        <strong class="auction-price">$<span th:text="${#numbers.formatDecimal(product.sellingPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
+                        <span class="small text-secondary d-block mt-1">One available</span>
+                    </div>
+                </a>
+            </article>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/shop-layout :: footer}"></div>
+<div th:replace="~{fragments/shop-layout :: contactFloat}"></div>
+<th:block th:replace="~{fragments/shop-layout :: scripts}"></th:block>
+</body>
+</html>

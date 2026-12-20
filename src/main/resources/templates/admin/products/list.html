@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Products')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('products')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('Products')}"></div>
+
+    <main class="page-body">
+
+        <!-- Filters -->
+        <div class="card-dark p-3 mb-3">
+            <form th:action="@{/admin/products}" method="get" class="row g-2 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="Name or SKU"
+                           class="form-control form-control-dark">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">Category</label>
+                    <select name="categoryId" class="form-select form-select-dark">
+                        <option value="">All</option>
+                        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                                th:selected="${categoryId != null and categoryId == c.id}"></option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select form-select-dark">
+                        <option value="">All</option>
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                th:selected="${status != null and status == s}"></option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label">Stock</label>
+                    <select name="stock" class="form-select form-select-dark">
+                        <option value="">All</option>
+                        <option value="IN" th:selected="${stock == 'IN'}">In stock</option>
+                        <option value="LOW" th:selected="${stock == 'LOW'}">Low stock</option>
+                        <option value="OUT" th:selected="${stock == 'OUT'}">Out of stock</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-gold flex-fill"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <a th:href="@{/admin/products}" class="btn btn-outline-secondary" title="Clear filters">
+                        <i class="fa-solid fa-xmark"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-secondary"><span th:text="${products.totalElements}">0</span> products</span>
+            <a th:href="@{/admin/products/new}" class="btn btn-gold">
+                <i class="fa-solid fa-plus me-1"></i> Add Product
+            </a>
+        </div>
+
+        <!-- Table -->
+        <div class="card-dark p-3">
+            <div class="table-responsive">
+                <table class="table table-dark-custom table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Image</th><th>Product</th><th>Category</th><th>Price</th><th>Cost</th>
+                        <th>Stock</th><th>Status</th><th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${products.content}">
+                        <td>
+                            <img th:if="${p.imageUrl}" th:src="@{${p.imageUrl}}" th:alt="${p.name}" class="product-thumb">
+                            <div th:unless="${p.imageUrl}" class="product-thumb-empty"><i class="fa-solid fa-image"></i></div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold" th:text="${p.name}">Name</div>
+                            <small class="text-secondary" th:text="${p.sku}">SKU</small>
+                        </td>
+                        <td th:text="${p.categoryName}">Category</td>
+                        <td>$<span th:text="${#numbers.formatDecimal(p.sellingPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                        <td>$<span th:text="${#numbers.formatDecimal(p.costPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                        <td>
+                            <span class="fw-bold" th:text="${p.stockQuantity}">0</span>
+                            <span class="badge bg-danger ms-1" th:if="${p.outOfStock}">Out</span>
+                            <span class="badge bg-warning text-dark ms-1" th:if="${p.lowStock}">Low</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${p.status.name() == 'ACTIVE'} ? 'bg-success' : 'bg-secondary'"
+                                  th:text="${p.status}">ACTIVE</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/admin/products/{id}/edit(id=${p.id})}" class="btn btn-sm btn-outline-warning">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+                            <form th:action="@{/admin/products/{id}/delete(id=${p.id})}" method="post" class="d-inline"
+                                  data-confirm="This product will be deleted permanently.">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${products.empty}">
+                        <td colspan="8" class="text-center text-secondary py-4">No products found</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <nav th:if="${products.totalPages > 1}" class="mt-3">
+                <ul class="pagination justify-content-center mb-0 flex-wrap">
+                    <li class="page-item" th:classappend="${!products.hasPrevious()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/admin/products(page=${products.number - 1}, keyword=${keyword}, categoryId=${categoryId}, status=${status}, stock=${stock})}">&laquo;</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, products.totalPages - 1)}"
+                        th:classappend="${i == products.number} ? 'active'">
+                        <a class="page-link" th:text="${i + 1}"
+                           th:href="@{/admin/products(page=${i}, keyword=${keyword}, categoryId=${categoryId}, status=${status}, stock=${stock})}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${!products.hasNext()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/admin/products(page=${products.number + 1}, keyword=${keyword}, categoryId=${categoryId}, status=${status}, stock=${stock})}">&raquo;</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

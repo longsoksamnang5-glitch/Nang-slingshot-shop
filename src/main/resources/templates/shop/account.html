@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop-layout :: head('My account')}"></head>
+<body>
+
+<div th:replace="~{fragments/shop-layout :: navbar('account')}"></div>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 class="section-title mb-0">My account</h2>
+        <a th:href="@{/my-orders}" class="btn btn-outline-warning"><i class="fa-solid fa-box-open me-1"></i> My orders</a>
+        <a th:href="@{/my-bids}" class="btn btn-outline-warning"><i class="fa-solid fa-gavel me-1"></i> My bids</a>
+    </div>
+
+    <div class="row g-4 mt-1">
+
+        <!-- Details -->
+        <div class="col-12 col-lg-7">
+            <div class="card-dark p-4">
+                <h6 class="text-gold mb-3"><i class="fa-solid fa-address-card me-2"></i>My details</h6>
+                <form th:action="@{/account/profile}" th:object="${profileForm}" method="post">
+
+                    <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                        <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="fullName" class="form-label">Full name *</label>
+                            <input type="text" id="fullName" th:field="*{fullName}" maxlength="150" required
+                                   class="form-control form-control-dark"
+                                   th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{fullName}">Error</div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="phone" class="form-label">Phone *</label>
+                            <input type="text" id="phone" th:field="*{phone}" maxlength="30" required
+                                   class="form-control form-control-dark"
+                                   th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{phone}">Error</div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" id="email" th:field="*{email}" maxlength="150"
+                                   class="form-control form-control-dark"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{email}">Error</div>
+                        </div>
+                        <div class="col-12">
+                            <label for="address" class="form-label">Delivery address</label>
+                            <textarea id="address" th:field="*{address}" rows="3" maxlength="500"
+                                      class="form-control form-control-dark"
+                                      th:classappend="${#fields.hasErrors('address')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:errors="*{address}">Error</div>
+                            <small class="text-secondary">Used to fill in your delivery address at checkout.</small>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold mt-4"><i class="fa-solid fa-floppy-disk me-1"></i> Save details</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Password -->
+        <div class="col-12 col-lg-5">
+            <div class="card-dark p-4">
+                <h6 class="text-gold mb-3"><i class="fa-solid fa-key me-2"></i>Change password</h6>
+                <form th:action="@{/account/password}" th:object="${passwordForm}" method="post">
+
+                    <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                        <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="currentPassword" class="form-label">Current password *</label>
+                        <input type="password" id="currentPassword" th:field="*{currentPassword}" maxlength="72" required
+                               autocomplete="current-password" class="form-control form-control-dark"
+                               th:classappend="${#fields.hasErrors('currentPassword')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{currentPassword}">Error</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label">New password *</label>
+                        <input type="password" id="newPassword" th:field="*{newPassword}" minlength="8" maxlength="72" required
+                               autocomplete="new-password" class="form-control form-control-dark"
+                               th:classappend="${#fields.hasErrors('newPassword')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{newPassword}">Error</div>
+                        <small class="text-secondary">8+ characters, with a letter and a number.</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">Repeat new password *</label>
+                        <input type="password" id="confirmPassword" th:field="*{confirmPassword}" maxlength="72" required
+                               autocomplete="new-password" class="form-control form-control-dark"
+                               th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{confirmPassword}">Error</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-outline-warning"><i class="fa-solid fa-key me-1"></i> Change password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/shop-layout :: footer}"></div>
+<div th:replace="~{fragments/shop-layout :: contactFloat}"></div>
+<th:block th:replace="~{fragments/shop-layout :: scripts}"></th:block>
+</body>
+</html>

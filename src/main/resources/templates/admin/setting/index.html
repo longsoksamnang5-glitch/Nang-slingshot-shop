@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Settings')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('settings')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('Settings')}"></div>
+
+    <main class="page-body">
+        <form th:action="@{/admin/settings}" th:object="${form}" method="post">
+
+            <div class="row g-4">
+
+                <!-- Shop details -->
+                <div class="col-12 col-xl-6">
+                    <div class="card-dark p-4 h-100">
+                        <h6 class="text-gold mb-3"><i class="fa-solid fa-store me-2"></i>Shop details</h6>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="shopName" class="form-label">Shop name *</label>
+                                <input type="text" id="shopName" th:field="*{shopName}" maxlength="100" required
+                                       class="form-control form-control-dark"
+                                       th:classappend="${#fields.hasErrors('shopName')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{shopName}">Error</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="facebookUrl" class="form-label">Facebook link *</label>
+                                <input type="text" id="facebookUrl" th:field="*{facebookUrl}" maxlength="300" required
+                                       placeholder="https://www.facebook.com/your-page"
+                                       class="form-control form-control-dark"
+                                       th:classappend="${#fields.hasErrors('facebookUrl')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{facebookUrl}">Error</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="telegramUrl" class="form-label">Telegram link *</label>
+                                <input type="text" id="telegramUrl" th:field="*{telegramUrl}" maxlength="300" required
+                                       placeholder="https://t.me/your-username"
+                                       class="form-control form-control-dark"
+                                       th:classappend="${#fields.hasErrors('telegramUrl')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{telegramUrl}">Error</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="phone" class="form-label">Phone</label>
+                                <input type="text" id="phone" th:field="*{phone}" maxlength="30"
+                                       class="form-control form-control-dark"
+                                       th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{phone}">Error</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="text" id="email" th:field="*{email}" maxlength="150"
+                                       class="form-control form-control-dark"
+                                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{email}">Error</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="address" class="form-label">Address</label>
+                                <textarea id="address" th:field="*{address}" rows="2" maxlength="500"
+                                          class="form-control form-control-dark"
+                                          th:classappend="${#fields.hasErrors('address')} ? 'is-invalid'"></textarea>
+                                <div class="invalid-feedback" th:errors="*{address}">Error</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Online shop -->
+                <div class="col-12 col-xl-6">
+                    <div class="card-dark p-4 mb-4">
+                        <h6 class="text-gold mb-3"><i class="fa-solid fa-truck me-2"></i>Shipping and payment</h6>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label for="shippingFee" class="form-label">Shipping fee ($) *</label>
+                                <input type="number" id="shippingFee" th:field="*{shippingFee}" step="0.01" min="0" required
+                                       class="form-control form-control-dark"
+                                       th:classappend="${#fields.hasErrors('shippingFee')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{shippingFee}">Error</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="freeShippingOver" class="form-label">Free shipping from ($) *</label>
+                                <input type="number" id="freeShippingOver" th:field="*{freeShippingOver}" step="0.01" min="0" required
+                                       class="form-control form-control-dark"
+                                       th:classappend="${#fields.hasErrors('freeShippingOver')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{freeShippingOver}">Error</div>
+                                <small class="text-secondary">0 means shipping is never free.</small>
+                            </div>
+                            <div class="col-12">
+                                <label for="paymentInstructions" class="form-label">Payment instructions</label>
+                                <textarea id="paymentInstructions" th:field="*{paymentInstructions}" rows="3" maxlength="1000"
+                                          placeholder="Shown to customers who choose bank transfer or ABA Pay"
+                                          class="form-control form-control-dark"
+                                          th:classappend="${#fields.hasErrors('paymentInstructions')} ? 'is-invalid'"></textarea>
+                                <div class="invalid-feedback" th:errors="*{paymentInstructions}">Error</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-dark p-4">
+                        <h6 class="text-gold mb-2"><i class="fa-solid fa-warehouse me-2"></i>Stock deduction</h6>
+                        <p class="text-secondary small mb-0">
+                            Stock is deducted exactly once when an order is
+                            <strong class="text-white">Confirmed</strong>. If the order is cancelled before delivery,
+                            deducted stock is restored exactly once.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-gold"><i class="fa-solid fa-floppy-disk me-1"></i> Save settings</button>
+            </div>
+        </form>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

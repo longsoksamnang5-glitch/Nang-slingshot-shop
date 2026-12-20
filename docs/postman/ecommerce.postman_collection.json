@@ -1,0 +1,226 @@
+{
+  "info": {
+    "name": "NANG Slingshot E-Commerce API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "categoryId", "value": "" },
+    { "key": "productId", "value": "" },
+    { "key": "orderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"API Customer\",\n  \"username\": \"api_customer\",\n  \"email\": \"api@example.com\",\n  \"phone\": \"012345678\",\n  \"address\": \"Phnom Penh\",\n  \"password\": \"Password1\",\n  \"confirmPassword\": \"Password1\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test(\"Created\", function () { pm.response.to.have.status(201); });"
+          ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Login Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"customer1\",\n  \"password\": \"Customer@123\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test(\"Login succeeds\", function () { pm.response.to.have.status(200); });",
+            "pm.test(\"User is returned\", function () { pm.expect(pm.response.json().username).to.eql(\"customer1\"); });"
+          ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/logout" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test(\"Logged out\", function () { pm.response.to.have.status(204); });"
+          ], "type": "text/javascript" } }]
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "List Categories Public",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/categories" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"OK\", function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"API Category\",\n  \"description\": \"Created from Postman\"\n}" },
+            "url": "{{baseUrl}}/api/categories"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test(\"Created\", function () { pm.response.to.have.status(201); });",
+            "pm.collectionVariables.set(\"categoryId\", pm.response.json().id);"
+          ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Get Category",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/categories/{{categoryId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"OK\", function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"API Category Updated\",\n  \"description\": \"Updated from Postman\"\n}" },
+            "url": "{{baseUrl}}/api/categories/{{categoryId}}"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"OK\", function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }]
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List Active Products",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products?page=0&size=20" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"OK\", function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Search Products",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products/search?keyword=phone&page=0&size=20" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"OK\", function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"API Phone\",\n  \"sku\": \"API-PHONE-1\",\n  \"description\": \"Created from Postman\",\n  \"price\": 299.00,\n  \"costPrice\": 200.00,\n  \"categoryId\": {{categoryId}},\n  \"minStockAlert\": 5,\n  \"status\": true\n}" },
+            "url": "{{baseUrl}}/api/products"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test(\"Created\", function () { pm.response.to.have.status(201); });",
+            "pm.collectionVariables.set(\"productId\", pm.response.json().id);"
+          ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Get Product",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products/{{productId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"OK\", function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"API Phone Updated\",\n  \"sku\": \"API-PHONE-1\",\n  \"description\": \"Updated from Postman\",\n  \"price\": 319.00,\n  \"costPrice\": 205.00,\n  \"categoryId\": {{categoryId}},\n  \"minStockAlert\": 5,\n  \"status\": true\n}" },
+            "url": "{{baseUrl}}/api/products/{{productId}}"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"OK\", function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Upload Product Image",
+          "request": {
+            "method": "POST",
+            "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": [] }] },
+            "url": "{{baseUrl}}/api/products/{{productId}}/image"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Image uploaded\", function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Delete Product",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/products/{{productId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Deleted\", function () { pm.response.to.have.status(204); });"], "type": "text/javascript" } }]
+        }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        {
+          "name": "Get Cart",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/cart" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"OK\", function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Add Cart Item",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"productId\": {{productId}},\n  \"quantity\": 1\n}" },
+            "url": "{{baseUrl}}/api/cart/items"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"OK\", function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Update Cart Item",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"productId\": {{productId}},\n  \"quantity\": 2\n}" },
+            "url": "{{baseUrl}}/api/cart/items/{{productId}}"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"OK\", function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Delete Cart Item",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/cart/items/{{productId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Deleted\", function () { pm.response.to.have.status(204); });"], "type": "text/javascript" } }]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"items\": [\n    { \"productId\": {{productId}}, \"quantity\": 1 }\n  ],\n  \"paymentMethod\": \"CASH_ON_DELIVERY\",\n  \"shippingAddress\": \"Phnom Penh\",\n  \"contactPhone\": \"012345678\",\n  \"note\": \"Postman order\"\n}" },
+            "url": "{{baseUrl}}/api/orders"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test(\"Created\", function () { pm.response.to.have.status(201); });",
+            "pm.collectionVariables.set(\"orderId\", pm.response.json().id);"
+          ], "type": "text/javascript" } }]
+        },
+        {
+          "name": "List Orders",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/orders?page=0&size=20" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"OK\", function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Get Order",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/orders/{{orderId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"OK\", function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"CANCELLED\"\n}" },
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/status"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test(\"Status updated\", function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Delete Category",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/categories/{{categoryId}}" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test(\"Category deletion is 204 or 409\", function () { pm.expect([204,409]).to.include(pm.response.code); });"
+          ], "type": "text/javascript" } }]
+        }
+      ]
+    }
+  ]
+}

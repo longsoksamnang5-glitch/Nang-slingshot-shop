@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('customers')}"></div>
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar(${pageTitle})}"></div>
+    <main class="page-body">
+        <div class="card-dark p-4">
+            <form th:action="@{${formAction}}" th:object="${form}" method="post">
+                <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                    <div th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Full name</label>
+                    <input class="form-control form-control-dark" th:field="*{fullName}">
+                    <div class="text-danger small" th:errors="*{fullName}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Phone</label>
+                    <input class="form-control form-control-dark" th:field="*{phone}">
+                    <div class="text-danger small" th:errors="*{phone}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input class="form-control form-control-dark" th:field="*{email}">
+                    <div class="text-danger small" th:errors="*{email}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Address</label>
+                    <textarea class="form-control form-control-dark" rows="3" th:field="*{address}"></textarea>
+                    <div class="text-danger small" th:errors="*{address}"></div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-gold" type="submit">Save customer</button>
+                    <a th:href="@{/admin/customers}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

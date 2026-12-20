@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stock Out')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('stock-out')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('Stock Out')}"></div>
+
+    <main class="page-body">
+        <div class="row g-4">
+
+            <!-- Reduce stock -->
+            <div class="col-12 col-xl-6">
+                <div class="card-dark p-4 h-100">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-circle-arrow-up me-2"></i>Reduce stock</h6>
+                    <form th:action="@{/admin/stock-out}" th:object="${outForm}" method="post">
+
+                        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                            <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="outProductId" class="form-label">Product *</label>
+                            <select id="outProductId" th:field="*{productId}" required
+                                    class="form-select form-select-dark"
+                                    th:classappend="${#fields.hasErrors('productId')} ? 'is-invalid'">
+                                <option value="">-- Choose product --</option>
+                                <option th:each="p : ${products}" th:value="${p.id}"
+                                        th:text="${p.name + ' (' + p.sku + ') - stock ' + p.stock}"
+                                        th:data-stock="${p.stock}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{productId}">Error</div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-6">
+                                <label for="outType" class="form-label">Reason type *</label>
+                                <select id="outType" th:field="*{type}" class="form-select form-select-dark"
+                                        th:classappend="${#fields.hasErrors('type')} ? 'is-invalid'">
+                                    <option th:each="e : ${reduceTypes}" th:value="${e.key}" th:text="${e.value}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{type}">Error</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="outQty" class="form-label">Quantity *</label>
+                                <input type="number" id="outQty" th:field="*{quantity}" min="1" step="1" required
+                                       class="form-control form-control-dark"
+                                       th:classappend="${#fields.hasErrors('quantity')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{quantity}">Error</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="outReason" class="form-label">Reason *</label>
+                            <textarea id="outReason" th:field="*{reason}" rows="2" maxlength="500" required
+                                      class="form-control form-control-dark"
+                                      th:classappend="${#fields.hasErrors('reason')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:errors="*{reason}">Error</div>
+                        </div>
+                        <div id="outInfo" class="text-secondary small mb-3">Choose a product</div>
+
+                        <button type="submit" class="btn btn-gold"><i class="fa-solid fa-minus me-1"></i> Reduce stock</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Correct stock count -->
+            <div class="col-12 col-xl-6">
+                <div class="card-dark p-4 h-100">
+                    <h6 class="text-gold mb-1"><i class="fa-solid fa-scale-balanced me-2"></i>Correct stock count</h6>
+                    <p class="text-secondary small">After counting the shelf, enter the real quantity. The difference is saved in the history as an adjustment.</p>
+                    <form th:action="@{/admin/stock-adjust}" th:object="${adjustForm}" method="post">
+
+                        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                            <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="adjProductId" class="form-label">Product *</label>
+                            <select id="adjProductId" th:field="*{productId}" required
+                                    class="form-select form-select-dark"
+                                    th:classappend="${#fields.hasErrors('productId')} ? 'is-invalid'">
+                                <option value="">-- Choose product --</option>
+                                <option th:each="p : ${products}" th:value="${p.id}"
+                                        th:text="${p.name + ' (' + p.sku + ') - stock ' + p.stock}"
+                                        th:data-stock="${p.stock}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{productId}">Error</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="adjQty" class="form-label">Counted quantity *</label>
+                            <input type="number" id="adjQty" th:field="*{newQuantity}" min="0" step="1" required
+                                   class="form-control form-control-dark"
+                                   th:classappend="${#fields.hasErrors('newQuantity')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{newQuantity}">Error</div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="adjReason" class="form-label">Reason *</label>
+                            <textarea id="adjReason" th:field="*{reason}" rows="2" maxlength="500" required
+                                      class="form-control form-control-dark"
+                                      th:classappend="${#fields.hasErrors('reason')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:errors="*{reason}">Error</div>
+                        </div>
+                        <div id="adjInfo" class="text-secondary small mb-3">Choose a product</div>
+
+                        <button type="submit" class="btn btn-outline-warning"><i class="fa-solid fa-check me-1"></i> Save correction</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    (function () {
+        // Reduce form: show available stock and cap the quantity
+        var outSelect = document.getElementById('outProductId');
+        var outQty = document.getElementById('outQty');
+        var outInfo = document.getElementById('outInfo');
+
+        function refreshOut() {
+            var opt = outSelect.options[outSelect.selectedIndex];
+            if (!opt || !opt.dataset.stock) { outInfo.textContent = 'Choose a product'; outQty.removeAttribute('max'); return; }
+            var stock = parseInt(opt.dataset.stock, 10);
+            outQty.max = stock;
+            var q = parseInt(outQty.value, 10) || 0;
+            outInfo.innerHTML = 'Available: <strong class="text-white">' + stock + '</strong>' +
+                (q > stock ? ' <span class="text-danger">- not enough stock</span>' : '');
+        }
+        outSelect.addEventListener('change', refreshOut);
+        outQty.addEventListener('input', refreshOut);
+        refreshOut();
+
+        // Correction form: show the difference
+        var adjSelect = document.getElementById('adjProductId');
+        var adjQty = document.getElementById('adjQty');
+        var adjInfo = document.getElementById('adjInfo');
+
+        function refreshAdj() {
+            var opt = adjSelect.options[adjSelect.selectedIndex];
+            if (!opt || !opt.dataset.stock) { adjInfo.textContent = 'Choose a product'; return; }
+            var stock = parseInt(opt.dataset.stock, 10);
+            var counted = parseInt(adjQty.value, 10);
+            if (isNaN(counted)) { adjInfo.innerHTML = 'Current stock: <strong class="text-white">' + stock + '</strong>'; return; }
+            var diff = counted - stock;
+            adjInfo.innerHTML = 'Current stock: <strong class="text-white">' + stock + '</strong> &rarr; counted: <strong class="text-white">' + counted +
+                '</strong> (' + (diff > 0 ? '+' : '') + diff + ')';
+        }
+        adjSelect.addEventListener('change', refreshAdj);
+        adjQty.addEventListener('input', refreshAdj);
+        refreshAdj();
+    })();
+</script>
+</body>
+</html>

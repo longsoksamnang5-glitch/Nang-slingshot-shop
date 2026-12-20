@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<span th:fragment="status(s)" class="badge"
+      th:classappend="${s.name() == 'PENDING'} ? 'bg-warning text-dark' :
+                      (${s.name() == 'CONFIRMED'} ? 'bg-info text-dark' :
+                      (${s.name() == 'PROCESSING'} ? 'bg-primary' :
+                      (${s.name() == 'SHIPPED'} ? 'bg-secondary' :
+                      (${s.name() == 'DELIVERED'} ? 'bg-success' : 'bg-danger'))))"
+      th:text="${#strings.capitalize(#strings.toLowerCase(s.name()))}">Pending</span>
+
+<span th:fragment="payment(s)" class="badge"
+      th:classappend="${s.name() == 'PAID'} ? 'bg-success' : (${s.name() == 'REFUNDED'} ? 'bg-secondary' : 'bg-warning text-dark')"
+      th:text="${#strings.capitalize(#strings.toLowerCase(s.name()))}">Unpaid</span>
+
+</body>
+</html>

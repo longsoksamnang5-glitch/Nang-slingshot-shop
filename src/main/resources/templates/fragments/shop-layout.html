@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<!-- ========== HEAD ========== -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | ' + ${shop.name}">Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link th:href="@{/css/theme.css}" rel="stylesheet">
+    <link th:href="@{/css/shop.css(v=5)}" rel="stylesheet">
+    <link th:href="@{/css/auction.css}" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- ========== NAVBAR (+ toast messages) ========== -->
+<th:block th:fragment="navbar(active)">
+<nav class="navbar navbar-expand-lg shop-nav sticky-top" data-bs-theme="dark">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
+            <i class="fa-solid fa-bullseye text-gold"></i>
+            <span>NANG <span class="text-gold">Slingshot Shop</span></span>
+        </a>
+
+        <div class="d-flex align-items-center gap-2 order-lg-last">
+            <a th:href="@{/cart}" class="btn btn-sm btn-outline-warning position-relative" title="Shopping cart" aria-label="Shopping cart">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span th:if="${cartCount != null and cartCount > 0}"
+                      class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                      th:text="${cartCount}">0</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#shopNav"
+                    aria-controls="shopNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+
+        <div class="collapse navbar-collapse" id="shopNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" th:classappend="${active == 'home'} ? 'active'" th:href="@{/}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${active == 'shop'} ? 'active'" th:href="@{/products}">Shop</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${active == 'second-hand'} ? 'active'" th:href="@{/second-hand}">Second-hand</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${active == 'auctions'} ? 'active'" th:href="@{/auctions}">Auctions</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${active == 'contact'} ? 'active'" th:href="@{/contact}">Contact</a></li>
+            </ul>
+
+            <form class="me-lg-3 mb-2 mb-lg-0" th:action="@{/products}" method="get" role="search">
+                <div class="input-group">
+                    <input type="search" name="keyword" class="form-control form-control-dark" placeholder="Search products">
+                    <button class="btn btn-gold" type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+            </form>
+
+            <div class="d-flex align-items-center gap-2">
+                <th:block th:if="${currentUsername == null}">
+                    <a th:href="@{/login}" class="btn btn-sm btn-gold"><i class="fa-solid fa-right-to-bracket me-1"></i> Login</a>
+                    <a th:href="@{/register}" class="btn btn-sm btn-outline-light">Register</a>
+                </th:block>
+                <th:block th:if="${currentUsername != null}">
+                    <a th:if="${isCustomer}" th:href="@{/account}"
+                       class="btn btn-sm btn-outline-warning customer-nav-button"
+                       th:classappend="${active == 'account'} ? 'active'">
+                        <i class="fa-solid fa-user-gear me-1"></i> My account
+                    </a>
+                    <a th:if="${isCustomer}" th:href="@{/my-orders}"
+                       class="btn btn-sm btn-outline-warning customer-nav-button"
+                       th:classappend="${active == 'orders'} ? 'active'">
+                        <i class="fa-solid fa-box-open me-1"></i> My orders
+                    </a>
+                    <a th:if="${isCustomer}" th:href="@{/my-bids}"
+                       class="btn btn-sm btn-outline-warning customer-nav-button"
+                       th:classappend="${active == 'bids'} ? 'active'">
+                        <i class="fa-solid fa-gavel me-1"></i> My bids
+                    </a>
+                    <span class="text-secondary d-none d-xl-inline">
+                        <i class="fa-solid fa-circle-user text-gold me-1"></i><span th:text="${currentUsername}">user</span>
+                    </span>
+                    <a th:if="${isStaff}" th:href="@{/admin/dashboard}" class="btn btn-sm btn-outline-warning">
+                        <i class="fa-solid fa-gauge-high me-1"></i> Dashboard
+                    </a>
+                    <form th:action="@{/logout}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                            <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+                        </button>
+                    </form>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 2100;">
+    <div class="toast align-items-center text-bg-success border-0" role="alert" th:if="${successMessage}">
+        <div class="d-flex">
+            <div class="toast-body"><i class="fa-solid fa-circle-check me-2"></i><span th:text="${successMessage}"></span></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+    <div class="toast align-items-center text-bg-warning border-0" role="alert" th:if="${warningMessage}">
+        <div class="d-flex">
+            <div class="toast-body text-dark"><i class="fa-solid fa-triangle-exclamation me-2"></i><span th:text="${warningMessage}"></span></div>
+            <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+    <div class="toast align-items-center text-bg-danger border-0" role="alert" th:if="${errorMessage}">
+        <div class="d-flex">
+            <div class="toast-body"><i class="fa-solid fa-triangle-exclamation me-2"></i><span th:text="${errorMessage}"></span></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+</th:block>
+
+<!-- ========== PRODUCT CARD ========== -->
+<div th:fragment="productCard(p)" class="col">
+    <div class="product-card">
+        <a th:href="@{/products/{id}(id=${p.id})}" class="product-img-wrap">
+            <img th:if="${p.imageUrl}" th:src="@{${p.imageUrl}}" th:alt="${p.name}" loading="lazy">
+            <div th:unless="${p.imageUrl}" class="product-img-empty"><i class="fa-solid fa-image"></i></div>
+            <span th:unless="${p.inStock}" class="badge bg-danger stock-badge">Out of stock</span>
+            <span th:if="${p.lowStock}" class="badge bg-warning text-dark stock-badge">Only <span th:text="${p.stock}">3</span> left</span>
+        </a>
+        <div class="product-body">
+            <small class="text-secondary" th:text="${p.categoryName}">Category</small>
+            <a class="product-title" th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}">Product name</a>
+            <div class="product-price">$<span th:text="${#numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+            <form th:if="${p.inStock}" th:action="@{/cart/add}" method="post" class="mt-2">
+                <input type="hidden" name="productId" th:value="${p.id}">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn btn-sm btn-gold w-100"><i class="fa-solid fa-cart-plus me-1"></i> Add to cart</button>
+            </form>
+            <span th:unless="${p.inStock}" class="btn btn-sm btn-outline-secondary w-100 mt-2 disabled">Out of stock</span>
+        </div>
+    </div>
+</div>
+
+<!-- ========== FOOTER ========== -->
+<footer th:fragment="footer" class="shop-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-12 col-md-4">
+                <h5 class="mb-2"><i class="fa-solid fa-bullseye text-gold me-2"></i><span th:text="${shop.name}">Shop</span></h5>
+                <p class="text-secondary mb-0">Slingshots, accessories, rubber bands, steel balls and pouches.</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <h6 class="text-gold mb-2">Pages</h6>
+                <ul class="list-unstyled mb-0">
+                    <li><a class="footer-link" th:href="@{/}">Home</a></li>
+                    <li><a class="footer-link" th:href="@{/products}">Shop</a></li>
+                    <li><a class="footer-link" th:href="@{/second-hand}">Second-hand</a></li>
+                    <li><a class="footer-link" th:href="@{/auctions}">Auctions</a></li>
+                    <li><a class="footer-link" th:href="@{/cart}">Cart</a></li>
+                    <li><a class="footer-link" th:href="@{/contact}">Contact</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-5">
+                <h6 class="text-gold mb-2">Contact us</h6>
+                <ul class="list-unstyled text-secondary mb-3">
+                    <li th:if="${!#strings.isEmpty(shop.phone)}"><i class="fa-solid fa-phone me-2 text-gold"></i><span th:text="${shop.phone}">Phone</span></li>
+                    <li th:if="${!#strings.isEmpty(shop.email)}"><i class="fa-solid fa-envelope me-2 text-gold"></i><span th:text="${shop.email}">Email</span></li>
+                    <li th:if="${!#strings.isEmpty(shop.address)}"><i class="fa-solid fa-location-dot me-2 text-gold"></i><span th:text="${shop.address}">Address</span></li>
+                </ul>
+                <a th:href="${shop.facebookUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-facebook me-1">
+                    <i class="fa-brands fa-facebook-f me-1"></i> Facebook</a>
+                <a th:href="${shop.telegramUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-telegram">
+                    <i class="fa-brands fa-telegram me-1"></i> Telegram</a>
+            </div>
+        </div>
+        <hr class="border-secondary mt-4">
+        <div class="text-center text-secondary small">&copy; <span th:text="${shop.name}">Shop</span>. All rights reserved.</div>
+    </div>
+</footer>
+
+<!-- ========== FLOATING CONTACT BUTTONS ========== -->
+<div th:fragment="contactFloat" class="contact-float">
+    <a th:href="${shop.telegramUrl}" target="_blank" rel="noopener" class="cf-telegram" title="Chat on Telegram" aria-label="Telegram">
+        <i class="fa-brands fa-telegram"></i></a>
+    <a th:href="${shop.facebookUrl}" target="_blank" rel="noopener" class="cf-facebook" title="Message on Facebook" aria-label="Facebook">
+        <i class="fa-brands fa-facebook-f"></i></a>
+</div>
+
+<!-- ========== SCRIPTS ========== -->
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll('.toast').forEach(function (el) {
+            new bootstrap.Toast(el, { delay: 4500 }).show();
+        });
+    </script>
+</th:block>
+
+</body>
+</html>

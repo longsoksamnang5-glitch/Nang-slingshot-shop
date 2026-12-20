@@ -1,0 +1,70 @@
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 1.25rem 3rem rgba(0, 0, 0, 0.28);
+}
+
+.auth-card .form-label {
+    color: #e7e8ee;
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.auth-card .form-control-dark {
+    min-height: 46px;
+}
+
+.auth-password-toggle {
+    min-width: 46px;
+    justify-content: center;
+    color: var(--gold);
+}
+
+.auth-password-toggle:hover,
+.auth-password-toggle:focus {
+    color: #fff;
+    border-color: var(--gold);
+}
+
+.auth-submit {
+    min-height: 46px;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #a9abb5;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.btn-google {
+    min-height: 46px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: #fff;
+    color: #202124;
+    font-weight: 600;
+}
+
+.btn-google:hover,
+.btn-google:focus {
+    border-color: #d2d5da;
+    background: #f5f6f7;
+    color: #202124;
+}
+
+.auth-code {
+    letter-spacing: 0.4rem;
+}
+
+@media (max-width: 400px) {
+    .auth-card {
+        padding: 1.5rem !important;
+    }
+}

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Daily report ' + ${date} + ' | ' + ${shop.name}">Daily report</title>
+    <link th:href="@{/css/print.css}" rel="stylesheet">
+</head>
+<body>
+
+<div class="toolbar">
+    <a th:href="@{/admin/reports}" class="tb-btn">&larr; Sales Reports</a>
+    <button type="button" class="tb-btn tb-primary" onclick="window.print()">Print / Save as PDF</button>
+</div>
+
+<main class="sheet">
+    <header class="doc-head">
+        <div>
+            <div class="shop-name" th:text="${shop.name}">NANG Slingshot Shop</div>
+        </div>
+        <div class="doc-title">
+            <h1>DAILY REPORT</h1>
+            <div><span class="muted">Date:</span>
+                <strong th:text="${#temporals.format(date, 'dd MMM yyyy')}">01 Jan 2026</strong></div>
+        </div>
+    </header>
+
+    <section class="box" style="margin-top: 1rem;">
+        <form th:action="@{/admin/reports/daily}" method="get"
+              style="display: flex; flex-wrap: wrap; align-items: end; gap: .5rem;">
+            <div>
+                <label for="date" class="label">Report date</label>
+                <input type="date" id="date" name="date" th:value="${date}"
+                       th:max="${today}" required>
+            </div>
+            <button type="submit" class="tb-btn tb-primary">Show report</button>
+            <a class="tb-btn" th:href="@{/admin/reports/daily(date=${today})}">Today</a>
+            <a class="tb-btn" th:href="@{/admin/reports/daily(date=${previousDate})}">Previous day</a>
+            <a th:if="${nextDate != null}" class="tb-btn"
+               th:href="@{/admin/reports/daily(date=${nextDate})}">Next day</a>
+        </form>
+    </section>
+    <div class="box" th:if="${warningMessage}" th:text="${warningMessage}">Date warning</div>
+
+    <section style="margin-top: 1rem;">
+        <h2 class="label">Daily totals</h2>
+        <table class="items">
+            <tbody>
+            <tr><td>Orders</td><td class="num" th:text="${report.summary.orders}">0</td>
+                <td>Units sold</td><td class="num" th:text="${report.summary.unitsSold}">0</td></tr>
+            <tr><td>Revenue</td><td class="num">$<span th:text="${#numbers.formatDecimal(report.summary.revenue, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                <td>Cost of goods</td><td class="num">$<span th:text="${#numbers.formatDecimal(report.summary.costOfGoods, 1, 'COMMA', 2, 'POINT')}">0.00</span></td></tr>
+            <tr><td>Gross profit</td><td class="num">$<span th:text="${#numbers.formatDecimal(report.summary.grossProfit, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                <td>Expenses</td><td class="num">$<span th:text="${#numbers.formatDecimal(report.summary.expenses, 1, 'COMMA', 2, 'POINT')}">0.00</span></td></tr>
+            <tr><td>Net profit</td><td class="num">$<span th:text="${#numbers.formatDecimal(report.summary.netProfit, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                <td>Collected that day</td><td class="num">$<span th:text="${#numbers.formatDecimal(report.collected, 1, 'COMMA', 2, 'POINT')}">0.00</span></td></tr>
+            <tr><td>Unpaid</td><td class="num">$<span th:text="${#numbers.formatDecimal(report.unpaid, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                <td></td><td></td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section style="margin-top: 1.5rem;">
+        <h2 class="label">Sales by hour (revenue)</h2>
+        <div style="height: 260px;"><canvas id="hourlyChart"></canvas></div>
+    </section>
+
+    <section style="margin-top: 1.5rem;">
+        <h2 class="label">Orders placed on this day</h2>
+        <table class="items">
+            <thead>
+            <tr><th>Order</th><th>Time</th><th>Customer</th><th>Items</th>
+                <th class="num">Total</th><th>Payment</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${report.orders}">
+                <td><a th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="${o.orderNumber}">ORD-1</a></td>
+                <td th:text="${#temporals.format(o.createdAt, 'HH:mm')}">10:00</td>
+                <td th:text="${o.customerName}">Customer</td>
+                <td th:text="${o.items}">Product × 1</td>
+                <td class="num">$<span th:text="${#numbers.formatDecimal(o.total, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                <td th:text="${#strings.capitalize(#strings.toLowerCase(o.paymentStatus.name()))}">Unpaid</td>
+                <td th:text="${#strings.capitalize(#strings.toLowerCase(o.orderStatus.name()))}">Pending</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(report.orders)}">
+                <td colspan="7" style="text-align: center;">No non-cancelled orders on this day.</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section style="margin-top: 1.5rem;">
+        <h2 class="label">Stock changes of the day: products sold and current stock</h2>
+        <table class="items">
+            <thead><tr><th>Product</th><th class="num">Units</th><th class="num">Revenue</th><th class="num">Current stock</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${report.bestSellers}">
+                <td th:text="${p.name}">Product</td>
+                <td class="num" th:text="${p.units}">0</td>
+                <td class="num">$<span th:text="${#numbers.formatDecimal(p.revenue, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                <td class="num" th:classappend="${p.lowStock} ? 'stock-low'" th:text="${p.currentStock}">0</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(report.bestSellers)}"><td colspan="4" style="text-align: center;">No products sold.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section style="display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.5rem;">
+        <div style="flex: 1 1 240px;">
+            <h2 class="label">Orders by status</h2>
+            <table class="items"><tbody>
+            <tr th:each="s : ${report.statusCounts}">
+                <td th:text="${#strings.capitalize(#strings.toLowerCase(s.status.name()))}">Pending</td>
+                <td class="num" th:text="${s.count}">0</td>
+            </tr>
+            </tbody></table>
+        </div>
+        <div style="flex: 1 1 240px;">
+            <h2 class="label">Orders by payment method</h2>
+            <table class="items"><tbody>
+            <tr th:each="m : ${report.paymentMethodCounts}">
+                <td th:text="${#strings.replace(#strings.capitalize(#strings.toLowerCase(m.method.name())), '_', ' ')}">Cash on delivery</td>
+                <td class="num" th:text="${m.count}">0</td>
+            </tr>
+            </tbody></table>
+        </div>
+    </section>
+
+    <section style="margin-top: 1.5rem;">
+        <h2 class="label">Expenses of the day</h2>
+        <table class="items">
+            <thead><tr><th>Title</th><th>Category</th><th class="num">Amount</th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${report.expenses}">
+                <td th:text="${e.title}">Expense</td>
+                <td th:text="${#strings.isEmpty(e.category) ? 'Uncategorised' : e.category}">Category</td>
+                <td class="num">$<span th:text="${#numbers.formatDecimal(e.amount, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(report.expenses)}"><td colspan="3" style="text-align: center;">No expenses on this day.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <p class="footer-note">Sales are counted by the order's creation date. Cancelled orders are excluded from sales totals.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    const hourlyLabels = /*[[${report.hourlyLabels}]]*/ [];
+    const hourlyRevenue = /*[[${report.hourlyRevenue}]]*/ [];
+    new Chart(document.getElementById('hourlyChart'), {
+        type: 'bar',
+        data: {
+            labels: hourlyLabels,
+            datasets: [{ label: 'Revenue ($)', data: hourlyRevenue, backgroundColor: '#9a6f00' }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+</script>
+</body>
+</html>

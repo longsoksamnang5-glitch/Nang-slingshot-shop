@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<!-- ========== HEAD ========== -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | NANG Slingshot Shop'">Admin | NANG Slingshot Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link th:href="@{/css/theme.css}" rel="stylesheet">
+    <link th:href="@{/css/admin.css}" rel="stylesheet">
+    <link th:href="@{/css/auction.css}" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- ========== SIDEBAR ========== -->
+<aside th:fragment="sidebar(active)" class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <i class="fa-solid fa-bullseye"></i>
+        <div>
+            <div class="fw-bold lh-1">NANG</div>
+            <small class="text-gold">Slingshot Shop</small>
+        </div>
+    </div>
+    <ul class="sidebar-menu">
+        <li><a th:href="@{/admin/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'">
+            <i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+        <li><a th:href="@{/admin/products}" th:classappend="${active == 'products'} ? 'active'">
+            <i class="fa-solid fa-box-open"></i> Products</a></li>
+        <li><a th:href="@{/admin/second-hand-products}" th:classappend="${active == 'second-hand'} ? 'active'">
+            <i class="fa-solid fa-recycle"></i> Second-hand</a></li>
+        <li><a th:href="@{/admin/auctions}" th:classappend="${active == 'auctions'} ? 'active'">
+            <i class="fa-solid fa-gavel"></i> Auctions</a></li>
+        <li><a th:href="@{/admin/auction-winners}" th:classappend="${active == 'auction-winners'} ? 'active'">
+            <i class="fa-solid fa-trophy"></i> Auction winners</a></li>
+        <li><a th:href="@{/admin/categories}" th:classappend="${active == 'categories'} ? 'active'">
+            <i class="fa-solid fa-tags"></i> Categories</a></li>
+        <li><a th:href="@{/admin/inventory}" th:classappend="${active == 'inventory'} ? 'active'">
+            <i class="fa-solid fa-warehouse"></i> Inventory Management</a></li>
+        <li><a th:href="@{/admin/stock-in}" th:classappend="${active == 'stock-in'} ? 'active'">
+            <i class="fa-solid fa-circle-arrow-down"></i> Stock In</a></li>
+        <li><a th:href="@{/admin/stock-out}" th:classappend="${active == 'stock-out'} ? 'active'">
+            <i class="fa-solid fa-circle-arrow-up"></i> Stock Out</a></li>
+        <li><a th:href="@{/admin/orders}" th:classappend="${active == 'orders'} ? 'active'">
+            <i class="fa-solid fa-cart-shopping"></i> Orders</a></li>
+        <li><a th:href="@{/admin/payments}" th:classappend="${active == 'payments'} ? 'active'">
+            <i class="fa-solid fa-credit-card"></i> Payments</a></li>
+        <li><a th:href="@{/admin/customers}" th:classappend="${active == 'customers'} ? 'active'">
+            <i class="fa-solid fa-users"></i> Customers</a></li>
+        <li><a th:href="@{/admin/reports}" th:classappend="${active == 'reports'} ? 'active'">
+            <i class="fa-solid fa-chart-line"></i> Sales Reports</a></li>
+        <li class="ms-3"><a th:href="@{/admin/reports/daily}" th:classappend="${active == 'daily-report'} ? 'active'">
+            <i class="fa-solid fa-calendar-day"></i> Daily Report</a></li>
+        <li><a th:href="@{/admin/expenses}" th:classappend="${active == 'expenses'} ? 'active'">
+            <i class="fa-solid fa-receipt"></i> Expenses</a></li>
+        <li th:if="${isAdmin}"><a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">
+            <i class="fa-solid fa-user-shield"></i> Users &amp; Roles</a></li>
+        <li th:if="${isAdmin}"><a th:href="@{/admin/settings}" th:classappend="${active == 'settings'} ? 'active'">
+            <i class="fa-solid fa-gear"></i> Settings</a></li>
+        <li th:if="${isAdmin or isStaff}"><a th:href="@{/admin/cover}" th:classappend="${active == 'cover'} ? 'active'">
+            <i class="fa-solid fa-panorama"></i> Home Cover</a></li>
+    </ul>
+</aside>
+
+<!-- ========== TOP BAR ========== -->
+<header th:fragment="topbar(title)" class="topbar">
+    <div class="d-flex align-items-center gap-3">
+        <button type="button" id="sidebarToggle" class="btn btn-outline-secondary d-lg-none">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <h5 class="mb-0" th:text="${title}">Page</h5>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <!-- Stock alert bell (low stock + out of stock) -->
+        <a th:if="${stockAlertCount != null}" th:href="@{/admin/inventory#alerts}"
+           class="btn btn-sm btn-outline-secondary position-relative" title="Stock alerts">
+            <i class="fa-solid fa-bell" th:classappend="${stockAlertCount > 0} ? 'text-warning'"></i>
+            <span th:if="${stockAlertCount > 0}"
+                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                  th:text="${stockAlertCount}">0</span>
+        </a>
+        <a th:href="@{/}" class="btn btn-sm btn-outline-warning d-none d-sm-inline-block">
+            <i class="fa-solid fa-store me-1"></i> View shop
+        </a>
+        <span class="text-secondary d-none d-md-inline">
+            <i class="fa-solid fa-circle-user text-gold me-1"></i>
+            <span th:text="${currentUsername}">admin</span>
+        </span>
+        <form th:action="@{/logout}" method="post" data-confirm="You will be signed out.">
+            <button type="submit" class="btn btn-sm btn-gold">
+                <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+            </button>
+        </form>
+    </div>
+</header>
+
+<!-- ========== BACKDROP + LOADING + TOASTS ========== -->
+<div th:fragment="common">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div id="loadingOverlay">
+        <div class="spinner-border text-warning" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div class="toast align-items-center text-bg-success border-0" role="alert" th:if="${successMessage}">
+            <div class="d-flex">
+                <div class="toast-body"><i class="fa-solid fa-circle-check me-2"></i><span th:text="${successMessage}"></span></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+        <div class="toast align-items-center text-bg-warning border-0" role="alert" th:if="${warningMessage}">
+            <div class="d-flex">
+                <div class="toast-body text-dark"><i class="fa-solid fa-triangle-exclamation me-2"></i><span th:text="${warningMessage}"></span></div>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+        <div class="toast align-items-center text-bg-danger border-0" role="alert" th:if="${errorMessage}">
+            <div class="d-flex">
+                <div class="toast-body"><i class="fa-solid fa-triangle-exclamation me-2"></i><span th:text="${errorMessage}"></span></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== SCRIPTS ========== -->
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.all.min.js"></script>
+    <script th:src="@{/js/admin.js}"></script>
+</th:block>
+
+</body>
+</html>

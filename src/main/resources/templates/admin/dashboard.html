@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('dashboard')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('Dashboard')}"></div>
+
+    <main class="page-body">
+
+        <!-- Stock alert banner -->
+        <div class="alert alert-warning d-flex align-items-center"
+             th:if="${stats.lowStockProducts + stats.outOfStockProducts gt 0}">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i>
+            <div>
+                <strong th:text="${stats.outOfStockProducts}">0</strong> out of stock and
+                <strong th:text="${stats.lowStockProducts}">0</strong> low on stock.
+                <a th:href="@{/admin/inventory#alerts}" class="alert-link">See which products</a>.
+            </div>
+        </div>
+
+        <!-- Statistic cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-box-open"></i></div>
+                    <div>
+                        <div class="stat-label">Total Products</div>
+                        <div class="stat-value" th:text="${stats.totalProducts}">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+                    <div>
+                        <div class="stat-label">Total Orders</div>
+                        <div class="stat-value" th:text="${stats.totalOrders}">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                    <div>
+                        <div class="stat-label">Total Customers</div>
+                        <div class="stat-value" th:text="${stats.totalCustomers}">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+                    <div>
+                        <div class="stat-label">Total Revenue</div>
+                        <div class="stat-value">$<span th:text="${#numbers.formatDecimal(stats.totalRevenue, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <a class="card-dark stat-card text-decoration-none text-reset"
+                   th:href="@{/admin/reports/daily(date=${today})}">
+                    <div class="stat-icon"><i class="fa-solid fa-calendar-day"></i></div>
+                    <div>
+                        <div class="stat-label">Today's orders</div>
+                        <div class="stat-value" th:text="${todayReport.summary.orders}">0</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <a class="card-dark stat-card text-decoration-none text-reset"
+                   th:href="@{/admin/reports/daily(date=${today})}">
+                    <div class="stat-icon"><i class="fa-solid fa-coins"></i></div>
+                    <div>
+                        <div class="stat-label">Today's revenue</div>
+                        <div class="stat-value">$<span th:text="${#numbers.formatDecimal(todayReport.summary.revenue, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-money-bill-transfer"></i></div>
+                    <div>
+                        <div class="stat-label">Collected</div>
+                        <div class="stat-value">$<span th:text="${#numbers.formatDecimal(stats.collected, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                    <div>
+                        <div class="stat-label">Unpaid</div>
+                        <div class="stat-value">$<span th:text="${#numbers.formatDecimal(stats.unpaid, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    <div>
+                        <div class="stat-label">Cost of Goods Sold</div>
+                        <div class="stat-value">$<span th:text="${#numbers.formatDecimal(stats.costOfGoods, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-receipt"></i></div>
+                    <div>
+                        <div class="stat-label">Total Expenses</div>
+                        <div class="stat-value">$<span th:text="${#numbers.formatDecimal(stats.totalExpenses, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+                    <div>
+                        <div class="stat-label">Net Profit</div>
+                        <div class="stat-value"
+                             th:classappend="${stats.netProfit.signum() lt 0} ? 'text-danger' : 'text-success'">
+                            $<span th:text="${#numbers.formatDecimal(stats.netProfit, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card warning">
+                    <div class="stat-icon"><i class="fa-solid fa-battery-quarter"></i></div>
+                    <div>
+                        <div class="stat-label">Low Stock Products</div>
+                        <div class="stat-value" th:text="${stats.lowStockProducts}">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card-dark stat-card danger">
+                    <div class="stat-icon"><i class="fa-solid fa-ban"></i></div>
+                    <div>
+                        <div class="stat-label">Out of Stock</div>
+                        <div class="stat-value" th:text="${stats.outOfStockProducts}">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts: daily sales + monthly revenue -->
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-xl-7">
+                <div class="card-dark p-3 h-100">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-chart-column me-2"></i>Daily sales
+                        <small class="text-secondary fw-normal">(last 30 days)</small></h6>
+                    <div class="chart-box"><canvas id="dailyChart"></canvas></div>
+                </div>
+            </div>
+            <div class="col-12 col-xl-5">
+                <div class="card-dark p-3 h-100">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-chart-simple me-2"></i>Monthly revenue
+                        <small class="text-secondary fw-normal">(last 12 months)</small></h6>
+                    <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts: best sellers + stock overview -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-xl-7">
+                <div class="card-dark p-3 h-100">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-trophy me-2"></i>Best selling products
+                        <small class="text-secondary fw-normal">(last 30 days)</small></h6>
+                    <div class="chart-box"><canvas id="topChart"></canvas></div>
+                </div>
+            </div>
+            <div class="col-12 col-xl-5">
+                <div class="card-dark p-3 h-100">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-warehouse me-2"></i>Stock overview
+                        <small class="text-secondary fw-normal">(products)</small></h6>
+                    <div class="chart-box"><canvas id="stockChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent orders + recent inventory activity -->
+        <div class="row g-3">
+            <div class="col-12 col-xl-6">
+                <div class="card-dark p-3 h-100">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-clock-rotate-left me-2"></i>Recent Orders</h6>
+                    <div class="table-responsive">
+                        <table class="table table-dark-custom table-hover align-middle mb-0">
+                            <thead>
+                            <tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="o : ${recentOrders}">
+                                <td><a class="text-gold text-decoration-none"
+                                       th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="${o.orderNumber}">ORD-0001</a></td>
+                                <td th:text="${o.customer.fullName}">Customer</td>
+                                <td>$<span th:text="${#numbers.formatDecimal(o.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${o.status.name() == 'PENDING'} ? 'bg-warning text-dark' :
+                                                          (${o.status.name() == 'CANCELLED'} ? 'bg-danger' :
+                                                          (${o.status.name() == 'DELIVERED'} ? 'bg-success' : 'bg-info text-dark'))"
+                                          th:text="${o.status}">PENDING</span>
+                                </td>
+                                <td th:text="${#temporals.format(o.createdAt, 'dd MMM yyyy HH:mm')}">01 Jan 2026</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(recentOrders)}">
+                                <td colspan="5" class="text-center text-secondary py-4">No orders yet</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-xl-6">
+                <div class="card-dark p-3 h-100">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-boxes-stacked me-2"></i>Recent Inventory Activity</h6>
+                    <div class="table-responsive">
+                        <table class="table table-dark-custom table-hover align-middle mb-0">
+                            <thead>
+                            <tr><th>Product</th><th>Type</th><th>Change</th><th>Stock</th><th>By</th><th>Date</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="t : ${recentActivities}">
+                                <td th:text="${t.product.name}">Product</td>
+                                <td><span class="badge bg-secondary" th:text="${#strings.replace(t.type.name(), '_', ' ')}">STOCK IN</span></td>
+                                <td th:classappend="${t.newQuantity ge t.previousQuantity} ? 'text-success' : 'text-danger'"
+                                    th:text="${(t.newQuantity ge t.previousQuantity ? '+' : '') + (t.newQuantity - t.previousQuantity)}">+0</td>
+                                <td><span th:text="${t.previousQuantity}">0</span> &rarr; <span th:text="${t.newQuantity}">0</span></td>
+                                <td th:text="${t.performedBy}">admin</td>
+                                <td th:text="${#temporals.format(t.createdAt, 'dd MMM HH:mm')}">01 Jan</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(recentActivities)}">
+                                <td colspan="6" class="text-center text-secondary py-4">No stock movements yet</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/charts.js}"></script>
+<script th:inline="javascript">
+    var dailyLabels = /*[[${recentReport.dailyLabels}]]*/ [];
+    var dailyRevenue = /*[[${recentReport.dailyRevenue}]]*/ [];
+    var monthLabels = /*[[${yearReport.monthLabels}]]*/ [];
+    var monthRevenue = /*[[${yearReport.monthRevenue}]]*/ [];
+    var monthProfit = /*[[${yearReport.monthProfit}]]*/ [];
+    var topNames = /*[[${recentReport.topProductNames}]]*/ [];
+    var topQuantities = /*[[${recentReport.topProductQuantities}]]*/ [];
+    var stockData = [
+        /*[[${stats.totalProducts - stats.lowStockProducts - stats.outOfStockProducts}]]*/ 0,
+        /*[[${stats.lowStockProducts}]]*/ 0,
+        /*[[${stats.outOfStockProducts}]]*/ 0
+    ];
+
+    ShopCharts.bars('dailyChart', dailyLabels, dailyRevenue, 'Revenue');
+    ShopCharts.revenueProfit('monthlyChart', monthLabels, monthRevenue, monthProfit);
+    ShopCharts.horizontalBars('topChart', topNames, topQuantities, 'Sold');
+    ShopCharts.doughnut('stockChart', ['In stock', 'Low stock', 'Out of stock'], stockData,
+                        ['#2ecc71', '#ffc107', '#ff6b7a'], false);
+</script>
+</body>
+</html>
