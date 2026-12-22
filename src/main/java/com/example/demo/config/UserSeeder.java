@@ -7,12 +7,16 @@ import com.example.demo.Repository.ApplicationUserRepository;
 import com.example.demo.Repository.CustomerRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class UserSeeder implements CommandLineRunner {
+
+    private static final Logger logger = LoggerFactory.getLogger(UserSeeder.class);
 
     private final ApplicationUserRepository userRepository;
     private final CustomerRepository customerRepository;
@@ -42,14 +46,7 @@ public class UserSeeder implements CommandLineRunner {
         createUser(adminUsername, adminPassword, "Shop Administrator", Role.ADMIN, null, adminEmail);
         createUser(staffUsername, staffPassword, "Shop Staff", Role.STAFF, null, staffEmail);
 
-        if (!userRepository.existsByUsername(customerUsername)) {
-            Customer customer = new Customer();
-            customer.setFullName("Demo Customer");
-            customer.setPhone("012000000");
-            customer.setEmail(blankToNull(customerEmail));
-            customer = customerRepository.save(customer);
-            createUser(customerUsername, customerPassword, "Demo Customer", Role.CUSTOMER, customer, customerEmail);
-        } else {
+        if (userRepository.existsByUsername(customerUsername)) {
             userRepository.findByUsernameIgnoreCase(customerUsername).ifPresent(user -> {
                 String normalizedEmail = blankToNull(customerEmail);
                 if (user.getEmail() == null && normalizedEmail != null) {
@@ -62,6 +59,15 @@ public class UserSeeder implements CommandLineRunner {
                     customerRepository.save(user.getCustomer());
                 }
             });
+        } else if (customerPassword == null || customerPassword.isBlank()) {
+            logger.warn("Skipping bootstrap customer account because its password environment variable is unset");
+        } else {
+            Customer customer = new Customer();
+            customer.setFullName("Demo Customer");
+            customer.setPhone("012000000");
+            customer.setEmail(blankToNull(customerEmail));
+            customer = customerRepository.save(customer);
+            createUser(customerUsername, customerPassword, "Demo Customer", Role.CUSTOMER, customer, customerEmail);
         }
     }
 
@@ -75,6 +81,11 @@ public class UserSeeder implements CommandLineRunner {
                     userRepository.save(user);
                 }
             });
+            return;
+        }
+        if (rawPassword == null || rawPassword.isBlank()) {
+            logger.warn("Skipping bootstrap account for role {} because its password environment variable is unset",
+                    role);
             return;
         }
         ApplicationUser user = new ApplicationUser();

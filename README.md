@@ -8,7 +8,7 @@ School final project: an e-commerce application with a Spring MVC/Thymeleaf web 
 
 | Module | Current functionality |
 |---|---|
-| Authentication | Session-based login/logout, customer registration, optional Google sign-in, role-based access (`ADMIN`, `STAFF`, `CUSTOMER`), customer profile and password changes |
+| Authentication | Gmail verification-code login, password login, customer registration, optional Google sign-in, role-based access (`ADMIN`, `STAFF`, `CUSTOMER`), customer profile and password changes |
 | Dashboard | Admin/staff dashboard and summary figures |
 | Category | Category list/create/edit/delete; deletion is blocked while products reference a category |
 | Product | Public active-product shop, search/details, admin product management, image uploads |
@@ -28,7 +28,7 @@ No auction/bidding/winner module is present.
 - Spring Boot 4.1.2
 - Maven Wrapper
 - Spring MVC, Thymeleaf, Spring Data JPA, Spring Security
-- MySQL with XAMPP
+- MariaDB/MySQL (local XAMPP or Railway)
 - Bootstrap 5
 - JUnit 5 and Mockito
 
@@ -200,41 +200,47 @@ Select **NANG Slingshot Local**, set `baseUrl` if needed, and keep Postman's coo
 
 ## Email sign-in and verification
 
-The web login accepts either a username or a verified email address. New customer registration requires an email and verifies it with a 6-digit code before the account can sign in. Every web sign-in sends a 6-digit code. Codes are stored as BCrypt hashes, expire after 5 minutes, are single-use, and allow at most five guesses. Resends are throttled to one per minute.
+The login page offers Gmail code sign-in and keeps the existing username/password flow as a fallback. Gmail code sign-in is for existing active accounts; new customers register through `/register`, then verify their email. Login codes are six digits, stored as BCrypt hashes, expire after 5 minutes, are single-use, allow at most five guesses, and can be requested once per 60 seconds. Send and verify responses do not disclose whether an address has an account.
 
-Existing accounts are treated as verified when the new nullable `email_verified` column is first added, preserving their access. New registrations are stored as unverified until the code is confirmed. Hibernate `ddl-auto=update` adds that column and the `email_auth_tokens` table without dropping existing tables or records.
+Email verification uses Brevo SMTP. Set `BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY`, and `MAIL_FROM` in the environment. The application connects to `smtp-relay.brevo.com` on port 587 with authentication and STARTTLS. Do not commit these values.
 
 ### Google sign-in
 
-Google sign-in is optional and appears on the login page only after OAuth credentials are configured. Create an OAuth client in Google Cloud Console, set its authorized redirect URI to `http://localhost:8080/login/oauth2/code/google`, then configure these environment variables before starting the application:
+Google sign-in is optional and appears when `GOOGLE_OAUTH_ENABLED=true` and both OAuth credentials are configured. In Google Cloud Console:
+
+1. Select or create a Google Cloud project and configure its OAuth consent screen. Add test users if the app remains in Testing.
+2. Create an OAuth client ID with application type **Web application**.
+3. Add authorized redirect URIs for local development and the deployed Railway domain:
+   - `http://localhost:8080/login/oauth2/code/google`
+   - `https://<your-railway-domain>/login/oauth2/code/google`
+4. Configure the client ID and secret as environment variables (never commit them):
 
 ```powershell
 $env:GOOGLE_OAUTH_ENABLED="true"
 $env:GOOGLE_CLIENT_ID="your-google-oauth-client-id"
 $env:GOOGLE_CLIENT_SECRET="your-google-oauth-client-secret"
+$env:BREVO_SMTP_LOGIN="your-brevo-smtp-login"
+$env:BREVO_SMTP_KEY="your-brevo-smtp-key"
+$env:MAIL_FROM="verified-sender@example.com"
 ```
 
-Google must return a verified email address. Existing accounts are matched by email; a first-time Google user is asked for a phone number, then receives the normal email sign-in code before being signed in. The app creates a `CUSTOMER` account for first-time users and never grants administrative roles through Google registration. For a deployed site, use its HTTPS callback URL instead of the localhost URL.
+Google must return a verified email address. Existing accounts are matched by email; a first-time Google user is asked for a phone number, then receives an email sign-in code before being signed in. The app creates a `CUSTOMER` account for first-time users and never grants administrative roles through Google registration.
 
-Configure Gmail with environment variables before starting the application:
+### Railway environment
 
-```powershell
-$env:GMAIL_USERNAME="your-address@gmail.com"
-$env:GMAIL_APP_PASSWORD="your-gmail-app-password"
-$env:GMAIL_FROM="your-address@gmail.com"
-$env:REMEMBER_ME_KEY="a-long-random-secret-at-least-32-characters"
-$env:SESSION_COOKIE_SECURE="true"
-```
+In the Railway app service's **Variables** settings, add:
 
-Provide account email values for the seeded Admin, Staff, and Demo Customer accounts that need to sign in:
+- `BREVO_SMTP_LOGIN`: the SMTP login provided by Brevo.
+- `BREVO_SMTP_KEY`: the SMTP key provided by Brevo.
+- `MAIL_FROM`: the verified sender address used for outgoing email.
+- `ADMIN_PASSWORD`, `STAFF_PASSWORD`, and `CUSTOMER_PASSWORD`: optional passwords for first-run bootstrap accounts. Accounts are not created if the corresponding variable is unset.
+- `GOOGLE_OAUTH_ENABLED`: `true` to show and enable Google sign-in.
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: the Web application OAuth credentials.
+- `SESSION_COOKIE_SECURE`: `true` when the site is served over HTTPS.
+- `REMEMBER_ME_KEY`: an optional long random value to retain remember-me cookies across restarts.
+- `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`: the Railway MySQL-compatible connection values. The JDBC URL must begin with `jdbc:mysql://`.
 
-```powershell
-$env:GMAIL_ADMIN_EMAIL="admin@example.com"
-$env:GMAIL_STAFF_EMAIL="staff@example.com"
-$env:GMAIL_CUSTOMER_EMAIL="customer@example.com"
-```
-
-Use a Gmail App Password, not the normal Gmail password. Verification and password-reset codes expire after 5 minutes and allow resend after 60 seconds. Set `SESSION_COOKIE_SECURE=true` when serving the application over HTTPS. Configure `REMEMBER_ME_KEY` to retain remember-me cookies across restarts; if it is omitted, a random signing key is generated at startup.
+Railway supplies `PORT`; the application uses it automatically. After the Railway public domain is active, add its exact HTTPS callback URI to the Google OAuth client's authorized redirect URIs. Set the Google consent screen to an appropriate publishing state and add any required test users. Configure account email values for seeded Admin/Staff/Customer accounts if those accounts need code sign-in; use Gmail addresses. Never put app passwords or OAuth secrets in source control.
 
 ## Tests
 

@@ -141,7 +141,7 @@ public class EmailVerificationService {
         }
         if (fromAddress == null || fromAddress.isBlank()) {
             throw new IllegalStateException(
-                    "Email sending is not configured. Set GMAIL_USERNAME and GMAIL_APP_PASSWORD."
+                    "Email sending is not configured. Set MAIL_USERNAME and MAIL_APP_PASSWORD."
             );
         }
 

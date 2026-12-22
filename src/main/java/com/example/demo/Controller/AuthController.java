@@ -17,6 +17,7 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.stereotype.Controller;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ui.Model;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -51,10 +52,22 @@ public class AuthController {
 
     @GetMapping("/login")
     public String login(@RequestParam(name = "continue", required = false) String continuePath,
+                        @RequestParam MultiValueMap<String, String> requestParams,
                         HttpSession session, Model model) {
         String returnPath = rememberAuctionReturn(session, continuePath);
         model.addAttribute("googleLoginEnabled", googleLoginEnabled);
         model.addAttribute("continuePath", returnPath);
+        model.addAttribute("loginError", requestParams.containsKey("error"));
+        model.addAttribute("loginLocked", requestParams.containsKey("locked"));
+        model.addAttribute("loggedOut", requestParams.containsKey("logout"));
+        model.addAttribute("registered", requestParams.containsKey("registered"));
+        model.addAttribute("emailVerified", requestParams.containsKey("emailVerified"));
+        model.addAttribute("emailRequired", requestParams.containsKey("emailRequired"));
+        model.addAttribute("emailError", requestParams.containsKey("emailError"));
+        model.addAttribute("googleError", requestParams.containsKey("googleError"));
+        model.addAttribute("passwordReset", requestParams.containsKey("passwordReset"));
+        model.addAttribute("passwordPanelOpen", requestParams.containsKey("error")
+                || requestParams.containsKey("locked"));
         return "login";
     }
 
@@ -177,6 +190,13 @@ public class AuthController {
             session.setAttribute(PENDING_AUCTION_RETURN, candidate);
         }
         return pendingAuctionReturn(session);
+    }
+
+    public static String consumeAuctionReturn(HttpSession session, String candidate) {
+        rememberAuctionReturn(session, candidate);
+        String target = pendingAuctionReturn(session);
+        session.removeAttribute(PENDING_AUCTION_RETURN);
+        return target;
     }
 
     private static String pendingAuctionReturn(HttpSession session) {

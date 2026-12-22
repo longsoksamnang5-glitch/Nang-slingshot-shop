@@ -153,7 +153,9 @@ public class SecurityConfig {
             }))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/uploads/**").permitAll()
+                .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                 .requestMatchers("/login", "/register", "/google-signup", "/verify-email", "/verify-email/**",
+                        "/auth/send-code", "/auth/verify-code",
                         "/forgot-password", "/reset-password", "/error").permitAll()
                 .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/logout",
                         "/api/auth/verify-email", "/api/auth/resend-verification").permitAll()
@@ -235,9 +237,12 @@ public class SecurityConfig {
                     .rememberMeParameter("remember-me")
                     .tokenValiditySeconds(14 * 24 * 60 * 60)
             );
-        if (clientRegistrations.getIfAvailable() != null) {
+        ClientRegistrationRepository registrations = clientRegistrations.getIfAvailable();
+        if (registrations != null) {
             http.oauth2Login(oauth2 -> oauth2
                     .loginPage("/login")
+                    .authorizationEndpoint(endpoint -> endpoint.authorizationRequestResolver(
+                            new GoogleAuthorizationRequestResolver(registrations)))
                     .userInfoEndpoint(userInfo -> userInfo.oidcUserService(googleOidcUserService))
                     .successHandler(googleLoginSuccessHandler)
                     .failureUrl("/login?googleError")
