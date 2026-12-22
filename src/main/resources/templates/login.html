@@ -40,7 +40,7 @@
             This account has no email address configured. Contact the administrator.
         </div>
         <div class="alert alert-warning py-2" th:if="${emailError}">
-            The verification email could not be sent. Please check Gmail settings and try again.
+            Email verification is temporarily unavailable. Please try again later.
         </div>
         <div class="alert alert-danger py-2" th:if="${googleError}">
             Google sign-in could not be completed. Please try again or use another sign-in method.
@@ -106,8 +106,8 @@
 
                 <div id="otpEmailStep">
                     <p class="small">
-                        Step 1: Enter your Gmail address. If it is linked to an active account, a code will be sent.
-                        If you don't see the email, check your Spam folder.
+                        Step 1: Enter your Gmail address and we'll send you a 6-digit code.
+                        If you don't see it, check your Spam folder.
                     </p>
                     <form th:action="@{/auth/send-code}" method="post" id="otpSendForm" data-otp-form>
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
