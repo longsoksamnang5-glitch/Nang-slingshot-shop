@@ -6,12 +6,16 @@ import com.example.demo.Repository.ApplicationUserRepository;
 import com.example.demo.Repository.EmailAuthTokenRepository;
 import com.example.demo.enums.EmailAuthPurpose;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.MessagingException;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -22,6 +26,7 @@ import java.util.Optional;
 @Service
 public class EmailVerificationService {
 
+    private static final Logger logger = LoggerFactory.getLogger(EmailVerificationService.class);
     private static final int MAX_ATTEMPTS = 5;
 
     private final JavaMailSender mailSender;
@@ -141,7 +146,7 @@ public class EmailVerificationService {
         }
         if (fromAddress == null || fromAddress.isBlank()) {
             throw new IllegalStateException(
-                    "Email sending is not configured. Set MAIL_USERNAME and MAIL_APP_PASSWORD."
+                    "Email sending is not configured. Set BREVO_SMTP_LOGIN, BREVO_SMTP_KEY, and MAIL_FROM."
             );
         }
 
@@ -177,7 +182,9 @@ public class EmailVerificationService {
                     This code expires in 5 minutes. If you did not request it, ignore this email.
                     """.formatted(code), false);
             mailSender.send(message);
-        } catch (Exception ex) {
+        } catch (MessagingException | MailException ex) {
+            logger.warn("Email verification mail send failed ({}): {}",
+                    ex.getClass().getName(), ex.getMessage());
             throw new IllegalStateException(
                     "Could not send the verification email. Check SMTP settings and try again.", ex
             );
