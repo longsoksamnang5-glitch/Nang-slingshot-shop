@@ -1,8 +1,10 @@
 package com.example.demo.service;
 
 import com.example.demo.Entity.ApplicationUser;
+import com.example.demo.Entity.Customer;
 import com.example.demo.Entity.EmailVerificationCode;
 import com.example.demo.Repository.ApplicationUserRepository;
+import com.example.demo.Repository.CustomerRepository;
 import com.example.demo.Repository.EmailVerificationCodeRepository;
 import com.example.demo.enums.Role;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,6 +32,7 @@ class VerificationCodeServiceTest {
 
     @Mock EmailVerificationCodeRepository codeRepository;
     @Mock ApplicationUserRepository userRepository;
+    @Mock CustomerRepository customerRepository;
     @Mock EmailService emailService;
 
     private PasswordEncoder passwordEncoder;
@@ -38,14 +41,12 @@ class VerificationCodeServiceTest {
     @BeforeEach
     void setUp() {
         passwordEncoder = new BCryptPasswordEncoder();
-        service = new VerificationCodeService(codeRepository, userRepository, emailService,
+        service = new VerificationCodeService(codeRepository, userRepository, customerRepository, emailService,
                 passwordEncoder, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
     void sendsSixDigitCodeAndStoresOnlyItsBcryptHash() {
-        ApplicationUser user = user();
-        when(userRepository.findByEmailIgnoreCase("sam@gmail.com")).thenReturn(Optional.of(user));
         when(codeRepository.lockByEmail("sam@gmail.com")).thenReturn(Optional.empty());
         when(codeRepository.saveAndFlush(any(EmailVerificationCode.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -71,7 +72,6 @@ class VerificationCodeServiceTest {
     void rateLimitsRequestsWithinSixtySeconds() {
         EmailVerificationCode current = code("sam@gmail.com", "123456");
         current.setCreatedAt(NOW.minusSeconds(30));
-        when(userRepository.findByEmailIgnoreCase("sam@gmail.com")).thenReturn(Optional.of(user()));
         when(codeRepository.lockByEmail("sam@gmail.com")).thenReturn(Optional.of(current));
 
         assertEquals(VerificationCodeService.SendStatus.RATE_LIMITED,
@@ -82,9 +82,7 @@ class VerificationCodeServiceTest {
     }
 
     @Test
-    void createsAnUnsentHashedChallengeForUnknownGmailWithoutRevealingAccountState() {
-        when(userRepository.findByEmailIgnoreCase("unknown@gmail.com")).thenReturn(Optional.empty());
-        when(userRepository.findByCustomerEmailIgnoreCase("unknown@gmail.com")).thenReturn(Optional.empty());
+    void sendsCodeToUnknownGmailWithoutRevealingAccountState() {
         when(codeRepository.lockByEmail("unknown@gmail.com")).thenReturn(Optional.empty());
         when(codeRepository.saveAndFlush(any(EmailVerificationCode.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -96,7 +94,57 @@ class VerificationCodeServiceTest {
                 ArgumentCaptor.forClass(EmailVerificationCode.class);
         verify(codeRepository).saveAndFlush(codeCaptor.capture());
         assertTrue(codeCaptor.getValue().getCodeHash().startsWith("$2"));
-        verify(emailService, never()).sendVerificationCode(anyString(), anyString());
+        verify(emailService).sendVerificationCode(eq("unknown@gmail.com"), matches("[0-9]{6}"));
+    }
+
+    @Test
+    void createsAndAuthenticatesCustomerAccountAfterUnknownGmailCodeIsVerified() {
+        EmailVerificationCode storedCode = code("new.customer@gmail.com", "123456");
+        when(codeRepository.lockByEmail("new.customer@gmail.com")).thenReturn(Optional.of(storedCode));
+        when(userRepository.findByEmailIgnoreCase("new.customer@gmail.com")).thenReturn(Optional.empty());
+        when(userRepository.findByCustomerEmailIgnoreCase("new.customer@gmail.com")).thenReturn(Optional.empty());
+        when(customerRepository.findByEmailIgnoreCase("new.customer@gmail.com")).thenReturn(Optional.empty());
+        when(userRepository.existsByUsernameIgnoreCase(anyString())).thenReturn(false);
+        when(customerRepository.save(any(Customer.class))).thenAnswer(invocation -> {
+            Customer customer = invocation.getArgument(0);
+            customer.setId(42L);
+            return customer;
+        });
+        when(userRepository.saveAndFlush(any(ApplicationUser.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(userRepository.save(any(ApplicationUser.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        VerificationCodeService.VerificationResult result =
+                service.verifyCode("new.customer@gmail.com", "123456");
+
+        assertTrue(result.isVerified());
+        assertEquals(Role.CUSTOMER, result.user().getRole());
+        assertTrue(result.user().isEnabled());
+        assertTrue(result.user().isEmailVerified());
+        assertEquals("new.customer@gmail.com", result.user().getEmail());
+        assertTrue(result.user().getUsername().startsWith("new.customer-"));
+        assertTrue(result.user().getPasswordHash().startsWith("$2"));
+        assertNotNull(result.user().getCustomer());
+        assertEquals("new.customer@gmail.com", result.user().getCustomer().getEmail());
+        assertEquals("000000000", result.user().getCustomer().getPhone());
+        assertTrue(storedCode.isUsed());
+    }
+
+    @Test
+    void consumesCorrectCodeButRejectsDisabledAccount() {
+        ApplicationUser disabledUser = user();
+        disabledUser.setEnabled(false);
+        EmailVerificationCode storedCode = code("sam@gmail.com", "123456");
+        when(codeRepository.lockByEmail("sam@gmail.com")).thenReturn(Optional.of(storedCode));
+        when(userRepository.findByEmailIgnoreCase("sam@gmail.com")).thenReturn(Optional.of(disabledUser));
+
+        VerificationCodeService.VerificationResult result =
+                service.verifyCode("sam@gmail.com", "123456");
+
+        assertEquals(VerificationCodeService.VerificationStatus.DISABLED, result.status());
+        assertNull(result.user());
+        assertTrue(storedCode.isUsed());
     }
 
     @Test

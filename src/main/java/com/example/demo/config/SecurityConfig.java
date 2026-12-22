@@ -155,7 +155,7 @@ public class SecurityConfig {
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/uploads/**").permitAll()
                 .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                 .requestMatchers("/login", "/register", "/google-signup", "/verify-email", "/verify-email/**",
-                        "/auth/send-code", "/auth/verify-code",
+                        "/auth/**",
                         "/forgot-password", "/reset-password", "/error").permitAll()
                 .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/logout",
                         "/api/auth/verify-email", "/api/auth/resend-verification").permitAll()

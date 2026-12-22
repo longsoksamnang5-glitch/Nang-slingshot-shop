@@ -1,9 +1,12 @@
 package com.example.demo.service;
 
 import com.example.demo.Entity.ApplicationUser;
+import com.example.demo.Entity.Customer;
 import com.example.demo.Entity.EmailVerificationCode;
 import com.example.demo.Repository.ApplicationUserRepository;
+import com.example.demo.Repository.CustomerRepository;
 import com.example.demo.Repository.EmailVerificationCodeRepository;
+import com.example.demo.enums.Role;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,6 +18,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 @Service
@@ -29,6 +33,7 @@ public class VerificationCodeService {
 
     private final EmailVerificationCodeRepository codeRepository;
     private final ApplicationUserRepository userRepository;
+    private final CustomerRepository customerRepository;
     private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
@@ -36,11 +41,13 @@ public class VerificationCodeService {
 
     public VerificationCodeService(EmailVerificationCodeRepository codeRepository,
                                   ApplicationUserRepository userRepository,
+                                  CustomerRepository customerRepository,
                                   EmailService emailService,
                                   PasswordEncoder passwordEncoder,
                                   Clock clock) {
         this.codeRepository = codeRepository;
         this.userRepository = userRepository;
+        this.customerRepository = customerRepository;
         this.emailService = emailService;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
@@ -50,7 +57,6 @@ public class VerificationCodeService {
     public SendStatus sendCode(String address) {
         String email = normalizeGmail(address);
         emailService.validateConfiguration();
-        Optional<ApplicationUser> user = findUser(email);
         Instant now = clock.instant();
 
         EmailVerificationCode storedCode = codeRepository.lockByEmail(email)
@@ -69,9 +75,7 @@ public class VerificationCodeService {
         storedCode.setCreatedAt(now);
         codeRepository.saveAndFlush(storedCode);
 
-        if (user.filter(ApplicationUser::isEnabled).isPresent()) {
-            emailService.sendVerificationCode(email, code);
-        }
+        emailService.sendVerificationCode(email, code);
         return SendStatus.ACCEPTED;
     }
 
@@ -102,21 +106,19 @@ public class VerificationCodeService {
                     : VerificationStatus.INVALID);
         }
 
-        ApplicationUser user = findUser(email)
-                .filter(ApplicationUser::isEnabled)
-                .orElse(null);
-        if (user == null) {
-            storedCode.setUsed(true);
-            codeRepository.save(storedCode);
-            return VerificationResult.failure(VerificationStatus.INVALID);
-        }
-
         storedCode.setUsed(true);
         codeRepository.save(storedCode);
+        ApplicationUser user = findUser(email).orElseGet(() -> createCustomerAccount(email));
+        if (!user.isEnabled()) {
+            return VerificationResult.failure(VerificationStatus.DISABLED);
+        }
+        if (user.getEmail() == null || user.getEmail().isBlank()) {
+            user.setEmail(email);
+        }
         if (!user.isEmailVerified()) {
             user.setEmailVerified(true);
-            userRepository.save(user);
         }
+        userRepository.save(user);
         return VerificationResult.success(user);
     }
 
@@ -129,6 +131,58 @@ public class VerificationCodeService {
     private Optional<ApplicationUser> findUser(String email) {
         return userRepository.findByEmailIgnoreCase(email)
                 .or(() -> userRepository.findByCustomerEmailIgnoreCase(email));
+    }
+
+    private ApplicationUser createCustomerAccount(String email) {
+        String localPart = email.substring(0, email.indexOf('@'));
+        Customer customer = customerRepository.findByEmailIgnoreCase(email).orElseGet(() -> {
+            Customer created = new Customer();
+            created.setFullName(displayName(localPart));
+            created.setPhone("000000000");
+            created.setEmail(email);
+            return created;
+        });
+        if (customer.getFullName() == null || customer.getFullName().isBlank()) {
+            customer.setFullName(displayName(localPart));
+        }
+        if (customer.getPhone() == null || customer.getPhone().isBlank()) {
+            customer.setPhone("000000000");
+        }
+        if (customer.getEmail() == null || customer.getEmail().isBlank()) {
+            customer.setEmail(email);
+        }
+        customerRepository.save(customer);
+
+        ApplicationUser user = new ApplicationUser();
+        user.setUsername(uniqueUsername(localPart));
+        user.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString()));
+        user.setFullName(customer.getFullName());
+        user.setRole(Role.CUSTOMER);
+        user.setEnabled(true);
+        user.setEmail(email);
+        user.setEmailVerified(true);
+        user.setCustomer(customer);
+        return userRepository.saveAndFlush(user);
+    }
+
+    private String uniqueUsername(String localPart) {
+        String base = localPart.replaceAll("[^a-z0-9._-]", "-");
+        if (base.length() > 40) {
+            base = base.substring(0, 40);
+        }
+        if (base.length() < 3) {
+            base = "gmail-user";
+        }
+        String username;
+        do {
+            username = base + "-" + UUID.randomUUID().toString().substring(0, 8);
+        } while (userRepository.existsByUsernameIgnoreCase(username));
+        return username;
+    }
+
+    private static String displayName(String localPart) {
+        String name = localPart.replaceAll("[.+_-]+", " ").trim();
+        return name.isBlank() ? "Gmail Customer" : name;
     }
 
     private static String normalizeGmail(String address) {
@@ -149,7 +203,8 @@ public class VerificationCodeService {
         INVALID,
         EXPIRED,
         USED,
-        TOO_MANY_ATTEMPTS
+        TOO_MANY_ATTEMPTS,
+        DISABLED
     }
 
     public record VerificationResult(VerificationStatus status, ApplicationUser user) {

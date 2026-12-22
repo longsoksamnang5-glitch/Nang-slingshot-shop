@@ -200,7 +200,7 @@ Select **NANG Slingshot Local**, set `baseUrl` if needed, and keep Postman's coo
 
 ## Email sign-in and verification
 
-The login page offers Gmail code sign-in and keeps the existing username/password flow as a fallback. Gmail code sign-in is for existing active accounts; new customers register through `/register`, then verify their email. Login codes are six digits, stored as BCrypt hashes, expire after 5 minutes, are single-use, allow at most five guesses, and can be requested once per 60 seconds. Send and verify responses do not disclose whether an address has an account.
+The login page offers Gmail code sign-in and keeps the existing username/password flow as a fallback. Any valid Gmail address can request a code; a first-time customer account is created after the code is verified. Login codes are six digits, stored as BCrypt hashes, expire after 5 minutes, are single-use, allow at most five guesses, and can be requested once per 60 seconds. Send responses do not disclose whether an address has an account.
 
 Email verification uses Brevo SMTP. Set `BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY`, and `MAIL_FROM` in the environment. The application connects to `smtp-relay.brevo.com` on port 587 with authentication and STARTTLS. Do not commit these values.
 

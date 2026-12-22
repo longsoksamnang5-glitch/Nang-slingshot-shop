@@ -7,9 +7,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.mail.MailException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.mail.MailException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
@@ -26,10 +26,7 @@ public class EmailCodeAuthController {
 
     private static final Logger logger = LoggerFactory.getLogger(EmailCodeAuthController.class);
     private static final String GENERIC_SEND_MESSAGE =
-            "If this Gmail address is linked to an active account, a verification code will be sent.";
-    private static final String GENERIC_VERIFY_ERROR =
-            "The code is incorrect, expired, or has reached the maximum attempt limit.";
-
+            "If a verification code can be sent to this Gmail address, it will arrive shortly.";
     private final VerificationCodeService verificationCodeService;
     private final CartService cartService;
 
@@ -76,7 +73,7 @@ public class EmailCodeAuthController {
         }
         if (!result.isVerified()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(new AuthResponse(GENERIC_VERIFY_ERROR, null, 0));
+                    .body(new AuthResponse(verificationError(result.status()), null, 0));
         }
 
         ApplicationUser user = result.user();
@@ -94,6 +91,17 @@ public class EmailCodeAuthController {
 
         String redirectUrl = authenticatedRedirect(user, session, authentication, continuePath);
         return ResponseEntity.ok(new AuthResponse("Signed in successfully.", redirectUrl, 0));
+    }
+
+    private static String verificationError(VerificationCodeService.VerificationStatus status) {
+        return switch (status) {
+            case INVALID -> "The verification code is incorrect.";
+            case EXPIRED -> "The verification code has expired. Request a new code.";
+            case USED -> "This verification code has already been used. Request a new code.";
+            case TOO_MANY_ATTEMPTS -> "Too many incorrect attempts. Request a new code.";
+            case DISABLED -> "This account is disabled. Contact the administrator.";
+            case VERIFIED -> "The verification code could not be accepted. Request a new code.";
+        };
     }
 
     private String authenticatedRedirect(ApplicationUser user,

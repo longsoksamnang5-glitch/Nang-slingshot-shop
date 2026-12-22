@@ -46,7 +46,7 @@ class EmailCodeAuthControllerTest {
     }
 
     @Test
-    void verificationFailureDoesNotExposeWhetherAnAccountExists() {
+    void verificationFailureExplainsTheCodeState() {
         VerificationCodeService verificationService = mock(VerificationCodeService.class);
         EmailCodeAuthController controller =
                 new EmailCodeAuthController(verificationService, mock(CartService.class));
@@ -61,21 +61,26 @@ class EmailCodeAuthControllerTest {
                         new VerificationCodeService.VerificationResult(
                                 VerificationCodeService.VerificationStatus.TOO_MANY_ATTEMPTS, null));
 
-        var firstResponse = controller.verifyCode(
+        var invalidResponse = controller.verifyCode(
                 "sam@gmail.com", "123456", null, new MockHttpServletRequest());
-        var secondResponse = controller.verifyCode(
+        var expiredResponse = controller.verifyCode(
                 "sam@gmail.com", "123456", null, new MockHttpServletRequest());
-        var thirdResponse = controller.verifyCode(
+        var usedResponse = controller.verifyCode(
                 "sam@gmail.com", "123456", null, new MockHttpServletRequest());
-        var fourthResponse = controller.verifyCode(
+        var attemptsResponse = controller.verifyCode(
                 "sam@gmail.com", "123456", null, new MockHttpServletRequest());
 
-        assertEquals(firstResponse.getStatusCode(), secondResponse.getStatusCode());
-        assertEquals(firstResponse.getStatusCode(), thirdResponse.getStatusCode());
-        assertEquals(firstResponse.getStatusCode(), fourthResponse.getStatusCode());
-        assertEquals(firstResponse.getBody(), secondResponse.getBody());
-        assertEquals(firstResponse.getBody(), thirdResponse.getBody());
-        assertEquals(firstResponse.getBody(), fourthResponse.getBody());
+        assertEquals(401, invalidResponse.getStatusCode().value());
+        assertEquals(401, expiredResponse.getStatusCode().value());
+        assertEquals(401, usedResponse.getStatusCode().value());
+        assertEquals(401, attemptsResponse.getStatusCode().value());
+        assertEquals("The verification code is incorrect.", invalidResponse.getBody().message());
+        assertEquals("The verification code has expired. Request a new code.",
+                expiredResponse.getBody().message());
+        assertEquals("This verification code has already been used. Request a new code.",
+                usedResponse.getBody().message());
+        assertEquals("Too many incorrect attempts. Request a new code.",
+                attemptsResponse.getBody().message());
     }
 
     @Test
