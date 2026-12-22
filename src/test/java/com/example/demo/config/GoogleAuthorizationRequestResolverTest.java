@@ -32,6 +32,7 @@ class GoogleAuthorizationRequestResolverTest {
         OAuth2AuthorizationRequestResolver resolver = new GoogleAuthorizationRequestResolver(
                 new InMemoryClientRegistrationRepository(List.of(google)));
         MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRequestURI("/oauth2/authorization/google");
         request.setServletPath("/oauth2/authorization/google");
 
         OAuth2AuthorizationRequest authorizationRequest = resolver.resolve(request);
