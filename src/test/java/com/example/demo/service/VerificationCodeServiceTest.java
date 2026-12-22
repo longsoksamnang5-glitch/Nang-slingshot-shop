@@ -203,6 +203,20 @@ class VerificationCodeServiceTest {
                 () -> service.sendCode("sam@example.com"));
     }
 
+    @Test
+    void rejectsMalformedAndOversizedGmailAddresses() {
+        assertThrows(VerificationCodeService.InvalidGmailAddressException.class,
+                () -> service.sendCode(".sam@gmail.com"));
+        assertThrows(VerificationCodeService.InvalidGmailAddressException.class,
+                () -> service.sendCode("sam..test@gmail.com"));
+        assertThrows(VerificationCodeService.InvalidGmailAddressException.class,
+                () -> service.sendCode("sam.@gmail.com"));
+        assertThrows(VerificationCodeService.InvalidGmailAddressException.class,
+                () -> service.sendCode("a".repeat(65) + "@gmail.com"));
+        assertThrows(VerificationCodeService.InvalidGmailAddressException.class,
+                () -> service.sendCode("a".repeat(246) + "@gmail.com"));
+    }
+
     private ApplicationUser user() {
         ApplicationUser user = new ApplicationUser();
         user.setId(17L);

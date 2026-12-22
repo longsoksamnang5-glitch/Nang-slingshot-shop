@@ -27,8 +27,7 @@ public class VerificationCodeService {
     private static final Duration CODE_LIFETIME = Duration.ofMinutes(5);
     private static final Duration RESEND_DELAY = Duration.ofSeconds(60);
     private static final int MAX_ATTEMPTS = 5;
-    private static final Pattern GMAIL_ADDRESS =
-            Pattern.compile("^[a-z0-9][a-z0-9.+-]{0,63}@gmail\\.com$");
+    private static final Pattern GMAIL_LOCAL_PART = Pattern.compile("[a-z0-9.+-]{1,64}");
     private static final Pattern SIX_DIGIT_CODE = Pattern.compile("[0-9]{6}");
 
     private final EmailVerificationCodeRepository codeRepository;
@@ -187,7 +186,18 @@ public class VerificationCodeService {
 
     private static String normalizeGmail(String address) {
         String email = address == null ? "" : address.trim().toLowerCase(Locale.ROOT);
-        if (!GMAIL_ADDRESS.matcher(email).matches()) {
+        int atIndex = email.indexOf('@');
+        if (email.length() > 254
+                || atIndex < 1
+                || atIndex > 64
+                || !email.substring(atIndex).equals("@gmail.com")) {
+            throw new InvalidGmailAddressException();
+        }
+        String localPart = email.substring(0, atIndex);
+        if (!GMAIL_LOCAL_PART.matcher(localPart).matches()
+                || localPart.startsWith(".")
+                || localPart.endsWith(".")
+                || localPart.contains("..")) {
             throw new InvalidGmailAddressException();
         }
         return email;

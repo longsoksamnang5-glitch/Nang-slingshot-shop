@@ -138,6 +138,7 @@ public class SecurityConfig {
                                            OtpAwareRememberMeServices rememberMeServices,
                                            LoginFailureHandler loginFailureHandler,
                                            LoginAttemptService loginAttemptService,
+                                           java.time.Clock clock,
                                            ObjectProvider<ClientRegistrationRepository> clientRegistrations,
                                            GoogleOidcUserService googleOidcUserService,
                                            GoogleLoginSuccessHandler googleLoginSuccessHandler) throws Exception {
@@ -249,6 +250,8 @@ public class SecurityConfig {
             );
         }
         http.addFilterBefore(new LoginRateLimitFilter(loginAttemptService),
+                org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(new AuthSendCodeRateLimitFilter(clock),
                 org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
