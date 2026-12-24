@@ -8,7 +8,7 @@
 <div class="main-content">
     <div th:replace="~{fragments/layout :: topbar('Edit Account')}"></div>
 
-    <main class="page-body">
+    <main class="page-body user-form-page">
         <div class="card-dark p-4" style="max-width: 640px;">
             <form th:action="@{/admin/users/{id}(id=${item.id})}" th:object="${editForm}" method="post">
 

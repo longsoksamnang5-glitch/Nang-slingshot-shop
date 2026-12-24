@@ -55,12 +55,46 @@ class GoogleOidcUserServiceTest {
         user.setUsername("sam");
         user.setEmail("sam@example.com");
         user.setRole(Role.CUSTOMER);
+        user.setEmailVerified(true);
         when(userRepository.findByEmailIgnoreCase("sam@example.com")).thenReturn(Optional.of(user));
 
         OidcUser result = service.loadUser(request);
 
         assertTrue(result.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_CUSTOMER")));
         assertFalse(result.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_GOOGLE_SIGNUP")));
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void refusesToLinkAnUnverifiedPasswordAccount() {
+        GoogleOidcUserService service = serviceFor(googleUser("sam@example.com", true));
+        ApplicationUser user = new ApplicationUser();
+        user.setUsername("sam");
+        user.setEmail("sam@example.com");
+        user.setRole(Role.CUSTOMER);
+        user.setEmailVerified(false);
+        when(userRepository.findByEmailIgnoreCase("sam@example.com")).thenReturn(Optional.of(user));
+
+        assertThrows(OAuth2AuthenticationException.class, () -> service.loadUser(request));
+
+        assertFalse(user.isEmailVerified());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void refusesToLinkAnAccountWithoutAnExplicitVerifiedFlag() {
+        GoogleOidcUserService service = serviceFor(googleUser("sam@example.com", true));
+        ApplicationUser user = new ApplicationUser();
+        user.setUsername("sam");
+        user.setEmail("sam@example.com");
+        user.setRole(Role.CUSTOMER);
+        user.setEmailVerified(null);
+        when(userRepository.findByEmailIgnoreCase("sam@example.com")).thenReturn(Optional.of(user));
+
+        assertThrows(OAuth2AuthenticationException.class, () -> service.loadUser(request));
+
+        assertNull(user.getEmailVerified());
+        verify(userRepository, never()).save(any());
     }
 
     private static OidcUser googleUser(String email, boolean verified) {

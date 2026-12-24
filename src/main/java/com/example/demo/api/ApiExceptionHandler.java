@@ -3,11 +3,6 @@ package com.example.demo.api;
 import com.example.demo.exception.BusinessException;
 import com.example.demo.exception.ConflictException;
 import com.example.demo.exception.ResourceNotFoundException;
-import com.example.demo.exception.AuctionException;
-import com.example.demo.exception.AuctionNotActiveException;
-import com.example.demo.exception.BidTooLowException;
-import com.example.demo.exception.AuctionNotFoundException;
-import com.example.demo.exception.UnauthorizedAuctionActionException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -62,18 +57,6 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ApiErrorResponse> conflict(ConflictException ex) {
         return response(HttpStatus.CONFLICT, ex.getMessage(), ex.getMessage());
-    }
-
-    @ExceptionHandler(AuctionException.class)
-    public ResponseEntity<ApiErrorResponse> auction(AuctionException ex) {
-        HttpStatus status = ex instanceof AuctionNotFoundException
-                ? HttpStatus.NOT_FOUND
-                : ex instanceof UnauthorizedAuctionActionException
-                ? HttpStatus.FORBIDDEN
-                : ex instanceof AuctionNotActiveException || ex instanceof BidTooLowException
-                ? HttpStatus.CONFLICT
-                : HttpStatus.BAD_REQUEST;
-        return response(status, status.getReasonPhrase(), ex.getMessage());
     }
 
     @ExceptionHandler(BusinessException.class)

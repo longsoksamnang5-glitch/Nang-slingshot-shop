@@ -61,11 +61,12 @@ public class GoogleOidcUserService
                         new OAuth2Error("disabled_account"),
                         "This account is disabled");
             }
-            boolean changed = false;
-            if (!applicationUser.isEmailVerified()) {
-                applicationUser.setEmailVerified(true);
-                changed = true;
+            if (!Boolean.TRUE.equals(applicationUser.getEmailVerified())) {
+                throw new OAuth2AuthenticationException(
+                        new OAuth2Error("account_email_unverified"),
+                        "Sign in with the account password before linking Google");
             }
+            boolean changed = false;
             if (applicationUser.getEmail() == null
                     || !applicationUser.getEmail().equalsIgnoreCase(email)) {
                 applicationUser.setEmail(email);

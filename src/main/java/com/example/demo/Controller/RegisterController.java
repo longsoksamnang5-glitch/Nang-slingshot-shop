@@ -3,10 +3,7 @@ package com.example.demo.Controller;
 import com.example.demo.dto.RegisterForm;
 import com.example.demo.exception.BusinessException;
 import com.example.demo.service.AccountService;
-import com.example.demo.service.EmailVerificationService;
-import com.example.demo.enums.EmailAuthPurpose;
 import jakarta.validation.Valid;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
@@ -17,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
 
@@ -24,12 +22,9 @@ import java.security.Principal;
 public class RegisterController {
 
     private final AccountService accountService;
-    private final EmailVerificationService verificationService;
 
-    public RegisterController(AccountService accountService,
-                              EmailVerificationService verificationService) {
+    public RegisterController(AccountService accountService) {
         this.accountService = accountService;
-        this.verificationService = verificationService;
     }
 
     @InitBinder("form")
@@ -43,20 +38,19 @@ public class RegisterController {
 
     @GetMapping("/register")
     public String page(Principal principal,
-                       @org.springframework.web.bind.annotation.RequestParam(
-                               name = "continue", required = false) String continuePath,
-                       HttpSession session, Model model) {
+                       @RequestParam(name = "rateLimited", defaultValue = "false") boolean rateLimited,
+                       Model model) {
         if (principal != null) {
             return "redirect:/";
         }
-        model.addAttribute("continuePath", AuthController.rememberAuctionReturn(session, continuePath));
         model.addAttribute("form", new RegisterForm());
+        model.addAttribute("registrationRateLimited", rateLimited);
         return "shop/register";
     }
 
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("form") RegisterForm form, BindingResult result,
-                           Principal principal, HttpSession session, Model model) {
+                           Principal principal, Model model) {
         if (principal != null) {
             return "redirect:/";
         }
@@ -68,39 +62,14 @@ public class RegisterController {
             } else {
                 try {
                     accountService.register(form);
-                    String username = form.getUsername().trim().toLowerCase(java.util.Locale.ROOT);
-                    AuthController.startVerification(session, username, EmailAuthPurpose.REGISTRATION);
-                    verificationService.sendCodeForUsername(username, EmailAuthPurpose.REGISTRATION);
-                    return "redirect:/verify-email";
+                    return "redirect:/login?registered";
                 } catch (BusinessException e) {
                     result.reject("business", e.getMessage());
                 } catch (DataIntegrityViolationException e) {
                     result.rejectValue("username", "taken", "This username is already taken");
-                } catch (IllegalStateException e) {
-                    String username = form.getUsername().trim().toLowerCase(java.util.Locale.ROOT);
-                    AuthController.startVerification(session, username, EmailAuthPurpose.REGISTRATION);
-                    return verificationPending(e.getMessage(), form.getEmail(), model);
                 }
             }
         }
         return "shop/register";
-    }
-
-    private String verificationPending(String message, String email, Model model) {
-        model.addAttribute("errorMessage", message);
-        model.addAttribute("emailMasked", maskEmail(email));
-        model.addAttribute("purpose", EmailAuthPurpose.REGISTRATION.name());
-        model.addAttribute("expiresAt", 0);
-        model.addAttribute("resendAvailableAt", 0);
-        model.addAttribute("hasActiveCode", false);
-        return "verify-email";
-    }
-
-    private static String maskEmail(String email) {
-        if (email == null || !email.contains("@")) {
-            return "your email";
-        }
-        String[] parts = email.split("@", 2);
-        return (parts[0].length() <= 2 ? parts[0] : parts[0].substring(0, 2)) + "***@" + parts[1];
     }
 }

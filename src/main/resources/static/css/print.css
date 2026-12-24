@@ -187,3 +187,99 @@ table.items td {
     .doc-title { text-align: left; }
     .stamp { top: 0.5rem; right: 0.75rem; font-size: 1rem; }
 }
+
+.daily-report-document {
+    font-family: "Noto Sans Khmer", "Khmer OS System", "Segoe UI", system-ui, sans-serif;
+}
+
+.daily-report-document .toolbar {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.daily-report-document .tb-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.daily-report-document .tb-btn:focus-visible {
+    outline: 2px solid #f1c75b;
+    outline-offset: 2px;
+}
+
+.daily-report section {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.daily-report section .label {
+    line-height: 1.5;
+}
+
+.daily-report section table.items th,
+.daily-report section table.items td {
+    overflow-wrap: anywhere;
+}
+
+.daily-report section table.items th {
+    white-space: nowrap;
+}
+
+.daily-report .box form {
+    align-items: end;
+}
+
+.daily-report .box form > div {
+    min-width: 150px;
+}
+
+.daily-report .box input[type="date"] {
+    min-height: 44px;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font: inherit;
+}
+
+.daily-report .box .tb-btn {
+    min-height: 44px;
+}
+
+@media (max-width: 575.98px) {
+    .daily-report-document .toolbar {
+        justify-content: flex-start;
+        padding: 0.75rem;
+    }
+
+    .daily-report-document .tb-btn {
+        flex: 1 1 140px;
+        padding-inline: 0.65rem;
+        text-align: center;
+    }
+
+    .daily-report {
+        padding: 1rem;
+    }
+
+    .daily-report .doc-title h1 {
+        font-size: 1.5rem;
+    }
+
+    .daily-report table.items {
+        font-size: 0.82rem;
+    }
+
+    .daily-report table.items th,
+    .daily-report table.items td {
+        padding: 0.45rem 0.4rem;
+    }
+}
+
+@media print {
+    .daily-report section {
+        overflow: visible;
+    }
+}

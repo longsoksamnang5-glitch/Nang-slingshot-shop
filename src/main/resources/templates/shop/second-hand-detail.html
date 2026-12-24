@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/shop-layout :: head(${product.name})}"></head>
 <body>
 <div th:replace="~{fragments/shop-layout :: navbar('second-hand')}"></div>
-<main class="container py-4 py-lg-5">
+<main class="container py-4 py-lg-5 second-hand-detail-page">
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a class="text-gold text-decoration-none" th:href="@{/second-hand}">Second-hand</a></li>
@@ -12,28 +12,28 @@
     </nav>
     <div class="row g-4 g-lg-5">
         <div class="col-12 col-lg-6">
-            <div class="auction-detail-image" data-auction-gallery>
+            <div class="second-hand-detail-image" data-image-gallery>
                 <img th:if="${product.imageUrl != null}" th:src="${product.imageUrl}"
                      th:alt="${product.name}" id="gallery-main-image">
-                <div th:unless="${product.imageUrl != null}" class="auction-image-placeholder">
+                <div th:unless="${product.imageUrl != null}" class="second-hand-image-placeholder">
                     <i class="fa-solid fa-recycle" aria-hidden="true"></i>
                 </div>
             </div>
-            <div class="auction-thumbnails" th:if="${#lists.size(product.imageUrls) > 1}">
-                <button type="button" class="auction-thumbnail" th:each="image : ${product.imageUrls}"
+            <div class="second-hand-thumbnails" th:if="${#lists.size(product.imageUrls) > 1}">
+                <button type="button" class="second-hand-thumbnail" th:each="image : ${product.imageUrls}"
                         th:classappend="${image == product.imageUrl} ? 'active'"
                         th:attr="data-image=${image},aria-label=|Show photo ${imageStat.count}|">
                     <img th:src="${image}" th:alt="|${product.name} photo ${imageStat.count}|">
                 </button>
             </div>
         </div>
-        <div class="col-12 col-lg-6">
-            <span class="badge auction-grade mb-2"
+        <div class="col-12 col-lg-6 second-hand-detail-summary">
+            <span class="badge condition-grade-badge mb-2"
                   th:text="${#strings.replace(product.conditionGrade.name(), '_', ' ')}">GOOD</span>
             <span class="badge bg-secondary mb-2" th:text="${product.categoryName}">Category</span>
             <h1 class="h2 fw-bold" th:text="${product.name}">Product name</h1>
             <div class="detail-price my-3">$<span th:text="${#numbers.formatDecimal(product.sellingPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
-            <div class="alert auction-condition-note">
+            <div class="alert second-hand-condition-note">
                 <strong>Condition: <span th:text="${#strings.replace(product.conditionGrade.name(), '_', ' ')}">GOOD</span></strong>
                 <p class="mb-2 mt-1" th:text="${gradeDescription}">Condition explanation.</p>
                 <p class="mb-2" th:if="${product.conditionNotes != null}" th:text="${product.conditionNotes}"></p>
@@ -67,6 +67,7 @@
         </div>
     </div>
 </main>
+<script th:src="@{/js/second-hand.js}" defer></script>
 <div th:replace="~{fragments/shop-layout :: footer}"></div>
 <div th:replace="~{fragments/shop-layout :: contactFloat}"></div>
 <th:block th:replace="~{fragments/shop-layout :: scripts}"></th:block>

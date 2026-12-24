@@ -291,3 +291,261 @@
         gap: 0.75rem;
     }
 }
+
+.login-page {
+    color: #f4f4f5;
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+    background:
+        radial-gradient(ellipse at 82% 18%, rgba(212, 160, 23, 0.14), transparent 38%),
+        linear-gradient(135deg, #0d0f1a, #171a29 55%, #0d0f1a);
+}
+
+.login-page .auth-card {
+    max-width: 430px;
+    border-color: rgba(212, 160, 23, 0.28);
+    border-radius: 1rem;
+    background: linear-gradient(155deg, #171a29, #11131d);
+    box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.42);
+}
+
+.login-page .auth-heading {
+    color: #f4f4f5;
+}
+
+.login-page .auth-brand-mark {
+    border-color: rgba(212, 160, 23, 0.35);
+    background: rgba(212, 160, 23, 0.1);
+    color: #d4a017;
+}
+
+.login-page .auth-eyebrow,
+.login-page .auth-forgot-link,
+.login-page .auth-create-link {
+    color: #d4a017;
+}
+
+.login-page .auth-subtitle,
+.login-page .auth-google-note,
+.login-page .auth-back-link {
+    color: #c4c6cf;
+}
+
+.login-page .auth-card .form-label {
+    color: #e6e7eb;
+    font-size: 1rem;
+}
+
+.login-page .auth-field {
+    border-color: #3a3e4d;
+    background: #0d0f1a;
+    color: #d4a017;
+}
+
+.login-page .auth-field:focus-within {
+    border-color: #d4a017;
+    box-shadow: 0 0 0 0.2rem rgba(212, 160, 23, 0.22);
+}
+
+.login-page .auth-field .form-control::placeholder {
+    color: #aeb1bd;
+    opacity: 1;
+}
+
+.login-page .auth-password-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    color: #c4c6cf;
+}
+
+.login-page .auth-password-toggle:hover,
+.login-page .auth-password-toggle:focus-visible {
+    color: #d4a017;
+}
+
+.login-page .auth-password-toggle:focus-visible,
+.login-page .auth-submit:focus-visible,
+.login-page .btn-google:focus-visible,
+.login-page .auth-forgot-link:focus-visible,
+.login-page .auth-create-link:focus-visible,
+.login-page .auth-back-link:focus-visible {
+    outline: 2px solid #d4a017;
+    outline-offset: 3px;
+}
+
+.login-page .auth-card .form-check-input {
+    border-color: #777b89;
+    background-color: #0d0f1a;
+}
+
+.login-page .auth-card .form-check-input:checked {
+    border-color: #d4a017;
+    background-color: #d4a017;
+}
+
+.login-page .auth-card .form-check-label,
+.login-page .auth-card .d-flex label {
+    color: #e6e7eb;
+}
+
+.login-page .auth-forgot-link:hover,
+.login-page .auth-create-link:hover {
+    color: #f0c75e;
+}
+
+.login-page .auth-submit {
+    min-height: 48px;
+    border-color: #d4a017;
+    background: #d4a017;
+    color: #11131c;
+}
+
+.login-page .auth-submit:hover,
+.login-page .auth-submit:focus-visible {
+    border-color: #b88913;
+    background: #b88913;
+    color: #11131c;
+}
+
+.login-page .auth-submit:disabled {
+    border-color: #777b89;
+    background: #777b89;
+    color: #f4f4f5;
+    opacity: 0.72;
+}
+
+.login-page .btn-google {
+    min-height: 48px;
+}
+
+.login-page .auth-back-link:hover {
+    color: #f4f4f5;
+}
+
+@media (max-width: 400px) {
+    .login-page .auth-card .d-flex.justify-content-between {
+        flex-wrap: wrap;
+        row-gap: 0.5rem;
+    }
+}
+
+.auth-flow-page {
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+    background:
+        radial-gradient(ellipse at 82% 18%, rgba(212, 160, 23, 0.12), transparent 38%),
+        linear-gradient(135deg, #0d0f1a, #171a29 55%, #0d0f1a);
+}
+
+.auth-flow-page .login-wrapper {
+    min-height: 100vh;
+    padding: clamp(0.75rem, 3vw, 1.5rem);
+}
+
+.auth-flow-page .auth-card {
+    width: 100%;
+    max-width: 460px;
+    border: 1px solid rgba(212, 160, 23, 0.28);
+    border-radius: 1rem;
+    background: linear-gradient(155deg, #171a29, #11131d);
+    box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.42);
+}
+
+.auth-flow-page .auth-card h3 {
+    color: #f4f4f5;
+    line-height: 1.4;
+}
+
+.auth-flow-page .auth-card .form-label {
+    color: #e6e7eb;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.auth-flow-page .auth-card .text-secondary {
+    color: #c4c6cf !important;
+}
+
+.auth-flow-page .form-control-dark {
+    min-height: 48px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.auth-flow-page .form-control-dark:focus {
+    border-color: #d4a017;
+    box-shadow: 0 0 0 0.2rem rgba(212, 160, 23, 0.22);
+}
+
+.auth-flow-page .input-group .form-control-dark {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.auth-flow-page .auth-password-toggle {
+    min-width: 44px;
+    min-height: 48px;
+    border: 1px solid #3a3e4d;
+    border-left: 0;
+    border-radius: 0 0.65rem 0.65rem 0;
+    background: #0d0f1a;
+    color: #c4c6cf;
+}
+
+.auth-flow-page .auth-password-toggle:hover,
+.auth-flow-page .auth-password-toggle:focus-visible {
+    color: #d4a017;
+}
+
+.auth-flow-page .auth-submit,
+.auth-flow-page form > .btn-gold {
+    min-height: 48px;
+    border-radius: 0.65rem;
+}
+
+.auth-flow-page .auth-submit,
+.auth-flow-page form > .btn-gold {
+    border-color: #d4a017;
+    background: #d4a017;
+    color: #11131c;
+    font-weight: 700;
+}
+
+.auth-flow-page .auth-submit:hover,
+.auth-flow-page .auth-submit:focus-visible,
+.auth-flow-page form > .btn-gold:hover,
+.auth-flow-page form > .btn-gold:focus-visible {
+    border-color: #b88913;
+    background: #b88913;
+    color: #11131c;
+}
+
+.auth-flow-page .auth-submit:disabled,
+.auth-flow-page form > .btn-gold:disabled {
+    border-color: #777b89;
+    background: #777b89;
+    color: #f4f4f5;
+    opacity: 0.72;
+}
+
+.auth-flow-page .auth-card a:focus-visible,
+.auth-flow-page .auth-card button:focus-visible {
+    outline: 2px solid #f1c75b;
+    outline-offset: 3px;
+}
+
+.auth-flow-page .auth-card .alert {
+    border-radius: 0.7rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 400px) {
+    .auth-flow-page .auth-card {
+        padding: 1.25rem !important;
+    }
+
+    .auth-flow-page .auth-code {
+        letter-spacing: 0.25rem;
+    }
+}

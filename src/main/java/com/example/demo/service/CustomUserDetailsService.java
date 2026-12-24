@@ -33,7 +33,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .withUsername(user.getUsername())
                 .password(user.getPasswordHash())
                 .roles(user.getRole().name())   // adds the ROLE_ prefix automatically
-                .disabled(!user.isEnabled() || !user.isEmailVerified())
+                .disabled(!user.isEnabled())
                 .build();
     }
 }

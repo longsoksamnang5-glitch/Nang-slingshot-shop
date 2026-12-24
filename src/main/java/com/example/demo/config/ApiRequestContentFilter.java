@@ -9,15 +9,28 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 @Component
 public class ApiRequestContentFilter extends OncePerRequestFilter {
+    private static final List<String> RETIRED_AUCTION_API_PATHS = List.of(
+            "/api/auctions",
+            "/api/auction-winners",
+            "/api/admin/auctions",
+            "/api/admin/auction-winners",
+            "/api/me/auction-bids",
+            "/api/me/auction-wins");
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String path = request.getRequestURI();
         String method = request.getMethod();
+        String applicationPath = path.substring(request.getContextPath().length());
+        if (isRetiredAuctionPath(applicationPath)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
         if (path.startsWith(request.getContextPath() + "/api/")
                 && ("POST".equalsIgnoreCase(method)
                 || "PUT".equalsIgnoreCase(method)
@@ -38,5 +51,10 @@ public class ApiRequestContentFilter extends OncePerRequestFilter {
             }
         }
         filterChain.doFilter(request, response);
+    }
+
+    private static boolean isRetiredAuctionPath(String path) {
+        return RETIRED_AUCTION_API_PATHS.stream()
+                .anyMatch(base -> path.equals(base) || path.startsWith(base + "/"));
     }
 }

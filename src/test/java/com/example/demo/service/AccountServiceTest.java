@@ -137,7 +137,7 @@ class AccountServiceTest {
     }
 
     @Test
-    void newlyRegisteredAccountRemainsUnverifiedUntilEmailCodeIsConfirmed() {
+    void newlyRegisteredAccountRemainsUnverifiedWithoutBlockingPasswordLogin() {
         RegisterForm form = new RegisterForm();
         form.setFullName("Sam User");
         form.setUsername("sam");
@@ -156,6 +156,30 @@ class AccountServiceTest {
         verify(userRepository).saveAndFlush(savedUser.capture());
         assertFalse(savedUser.getValue().isEmailVerified());
         assertEquals("sam@example.com", savedUser.getValue().getEmail());
+    }
+
+    @Test
+    void duplicateUsernameDoesNotCreateAnotherCustomer() {
+        RegisterForm form = registrationForm();
+        when(userRepository.existsByUsernameIgnoreCase("sam")).thenReturn(true);
+
+        assertThrows(BusinessException.class, () -> accountService.register(form));
+
+        verifyNoInteractions(customerRepository, passwordEncoder, auditService);
+        verify(userRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void duplicateEmailDoesNotCreateAnotherCustomer() {
+        RegisterForm form = registrationForm();
+        when(userRepository.existsByUsernameIgnoreCase("sam")).thenReturn(false);
+        when(customerRepository.existsByEmailIgnoreCase("sam@example.com")).thenReturn(true);
+
+        assertThrows(BusinessException.class, () -> accountService.register(form));
+
+        verify(customerRepository, never()).save(any());
+        verify(userRepository, never()).saveAndFlush(any());
+        verifyNoInteractions(passwordEncoder, auditService);
     }
 
     @Test
@@ -204,26 +228,25 @@ class AccountServiceTest {
     }
 
     @Test
-    void googleSignupCanVerifyAndLinkAnExistingCustomerEmail() {
+    void googleSignupCannotLinkAnUnverifiedPasswordAccount() {
         ApplicationUser user = customerUser();
         user.setEmail("old@example.com");
+        user.setEmailVerified(false);
         user.getCustomer().setEmail("sam@example.com");
         when(userRepository.findByEmailIgnoreCase("sam@example.com")).thenReturn(Optional.empty());
         when(userRepository.findByCustomerEmailIgnoreCase("sam@example.com")).thenReturn(Optional.of(user));
-        when(userRepository.save(user)).thenReturn(user);
 
-        ApplicationUser linkedUser = accountService.registerGoogleCustomer(
-                "sam@example.com", "Sam User", "012345678");
+        assertThrows(BusinessException.class, () -> accountService.registerGoogleCustomer(
+                "sam@example.com", "Sam User", "012345678"));
 
-        assertSame(user, linkedUser);
-        assertEquals("sam@example.com", user.getEmail());
-        assertTrue(user.isEmailVerified());
+        assertEquals("old@example.com", user.getEmail());
+        assertFalse(user.isEmailVerified());
         verify(customerRepository, never()).save(any());
-        verify(userRepository, never()).saveAndFlush(any());
+        verify(userRepository, never()).save(any());
     }
 
     @Test
-    void changingTheAccountEmailRequiresVerificationAgain() {
+    void changingTheAccountEmailLeavesItUnverified() {
         ApplicationUser user = customerUser();
         user.setEmail("old@example.com");
         user.getCustomer().setEmail("old@example.com");
@@ -240,5 +263,16 @@ class AccountServiceTest {
 
         assertEquals("new@example.com", user.getEmail());
         assertFalse(user.isEmailVerified());
+    }
+
+    private static RegisterForm registrationForm() {
+        RegisterForm form = new RegisterForm();
+        form.setFullName("Sam User");
+        form.setUsername("sam");
+        form.setEmail("sam@example.com");
+        form.setPhone("012345678");
+        form.setPassword("Password123");
+        form.setConfirmPassword("Password123");
+        return form;
     }
 }

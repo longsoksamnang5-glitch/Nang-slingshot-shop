@@ -65,6 +65,12 @@ public class Order {
     @Column(length = 500)
     private String note;
 
+    @Column(precision = 10, scale = 7)
+    private BigDecimal shippingLatitude;
+
+    @Column(precision = 11, scale = 7)
+    private BigDecimal shippingLongitude;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -121,6 +127,10 @@ public class Order {
     public void setContactPhone(String contactPhone) { this.contactPhone = contactPhone; }
     public String getNote() { return note; }
     public void setNote(String note) { this.note = note; }
+    public BigDecimal getShippingLatitude() { return shippingLatitude; }
+    public void setShippingLatitude(BigDecimal shippingLatitude) { this.shippingLatitude = shippingLatitude; }
+    public BigDecimal getShippingLongitude() { return shippingLongitude; }
+    public void setShippingLongitude(BigDecimal shippingLongitude) { this.shippingLongitude = shippingLongitude; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 }

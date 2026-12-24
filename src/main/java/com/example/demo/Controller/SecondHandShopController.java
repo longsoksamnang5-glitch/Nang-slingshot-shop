@@ -1,7 +1,7 @@
 package com.example.demo.Controller;
 
 import com.example.demo.Repository.CategoryRepository;
-import com.example.demo.dto.AuctionApiDtos;
+import com.example.demo.dto.SecondHandProductDtos;
 import com.example.demo.enums.ConditionGrade;
 import com.example.demo.service.SecondHandShopService;
 import org.springframework.data.domain.Page;
@@ -36,7 +36,7 @@ public class SecondHandShopController {
                        @RequestParam(defaultValue = "newest") String sort,
                        @RequestParam(defaultValue = "0") int page,
                        Model model) {
-        Page<AuctionApiDtos.SecondHandProduct> products =
+        Page<SecondHandProductDtos.SecondHandProduct> products =
                 secondHandShopService.browse(categoryId, grade, minPrice, maxPrice, sort, page, PAGE_SIZE);
         model.addAttribute("products", products);
         model.addAttribute("categories", categoryRepository.findAll(Sort.by("name")));
@@ -51,7 +51,7 @@ public class SecondHandShopController {
 
     @GetMapping("/second-hand/{productId}")
     public String detail(@PathVariable Long productId, Model model) {
-        AuctionApiDtos.SecondHandProduct product = secondHandShopService.detail(productId);
+        SecondHandProductDtos.SecondHandProduct product = secondHandShopService.detail(productId);
         model.addAttribute("product", product);
         model.addAttribute("gradeDescription", gradeDescription(product.conditionGrade()));
         return "shop/second-hand-detail";

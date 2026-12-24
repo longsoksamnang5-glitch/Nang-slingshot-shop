@@ -1,18 +1,26 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>About</title>
+    <link th:href="@{/css/theme.css}" rel="stylesheet">
+    <link th:href="@{/css/shop.css}" rel="stylesheet">
 </head>
 
-<body>
+<body class="about-document">
 
     <!-- Header -->
     <div th:replace="~{fragments/header :: header}"></div>
 
     <!-- Content -->
-    <h1>About Page</h1>
-    <p>About.info</p>
+    <main class="about-page">
+        <section class="about-card">
+            <h1>About Page</h1>
+            <p>About.info</p>
+        </section>
+    </main>
 
     <!-- Footer -->
     <div th:replace="~{fragments/footer :: footer}"></div>

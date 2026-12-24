@@ -5,7 +5,7 @@
 
 <div th:replace="~{fragments/shop-layout :: navbar('')}"></div>
 
-<main class="container py-4">
+<main class="container py-4 checkout-page">
     <h2 class="section-title">Checkout</h2>
 
     <form th:action="@{/checkout}" th:object="${form}" method="post" id="checkoutForm">
@@ -37,6 +37,31 @@
                                   class="form-control form-control-dark"
                                   th:classappend="${#fields.hasErrors('shippingAddress')} ? 'is-invalid'"></textarea>
                         <div class="invalid-feedback" th:errors="*{shippingAddress}">Error</div>
+                    </div>
+                    <div class="delivery-location-section mb-3">
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <button type="button" id="useCurrentLocation" class="btn btn-gold">
+                                <i class="fa-solid fa-location-crosshairs me-1"></i>
+                                <span>Use my current location</span>
+                            </button>
+                            <button type="button" id="saveDeliveryAddress" class="btn btn-outline-secondary">
+                                <i class="fa-solid fa-bookmark me-1"></i> Save address
+                            </button>
+                        </div>
+
+                        <div id="locationStatus" class="alert alert-info d-none py-2 small" role="status" aria-live="polite"></div>
+                        <div id="locationError" class="alert alert-warning d-none py-2 small" role="alert"></div>
+
+                        <div class="mb-3">
+                            <label for="savedAddress" class="form-label">Saved address</label>
+                            <select id="savedAddress" class="form-select form-select-dark">
+                                <option value="">Choose a saved address</option>
+                            </select>
+                        </div>
+
+                        <div id="deliveryMap" class="delivery-map" aria-label="Delivery location map"></div>
+                        <input type="hidden" id="latitude" th:field="*{latitude}">
+                        <input type="hidden" id="longitude" th:field="*{longitude}">
                     </div>
                     <div>
                         <label for="note" class="form-label">Note (optional)</label>
@@ -101,6 +126,8 @@
 <div th:replace="~{fragments/shop-layout :: footer}"></div>
 <div th:replace="~{fragments/shop-layout :: contactFloat}"></div>
 <th:block th:replace="~{fragments/shop-layout :: scripts}"></th:block>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script th:src="@{/js/checkout-location.js(v=1)}"></script>
 
 <script>
     // Prevent a double click from sending the form twice

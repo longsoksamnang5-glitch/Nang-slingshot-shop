@@ -5,7 +5,7 @@
 
 <div th:replace="~{fragments/shop-layout :: navbar('orders')}"></div>
 
-<main class="container py-4">
+<main class="container py-4 customer-orders-page">
     <h2 class="section-title">My orders</h2>
 
     <div class="card-dark p-5 text-center" th:if="${orders.empty}">

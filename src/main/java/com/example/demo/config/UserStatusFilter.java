@@ -48,14 +48,6 @@ public class UserStatusFilter extends OncePerRequestFilter {
                 if (session != null) {
                     session.invalidate();
                 }
-            } else if (!found.get().isEmailVerified()) {
-                SecurityContextHolder.clearContext();
-                HttpSession session = request.getSession(false);
-                if (session != null) {
-                    session.removeAttribute(
-                            org.springframework.security.web.context.HttpSessionSecurityContextRepository
-                                    .SPRING_SECURITY_CONTEXT_KEY);
-                }
             } else {
                 String expected = "ROLE_" + found.get().getRole().name();
                 boolean sameRole = auth.getAuthorities().size() == 1

@@ -8,7 +8,7 @@
 <div class="main-content">
     <div th:replace="~{fragments/layout :: topbar(${pageTitle})}"></div>
 
-    <main class="page-body">
+    <main class="page-body expense-form-page">
         <div class="card-dark p-4" style="max-width: 720px;">
             <form th:action="@{${formAction}}" th:object="${form}" method="post">
 

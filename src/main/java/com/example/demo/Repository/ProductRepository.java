@@ -1,8 +1,6 @@
 package com.example.demo.Repository;
 
 import com.example.demo.Entity.Product;
-import com.example.demo.enums.AuctionStatus;
-import com.example.demo.enums.SaleMode;
 import com.example.demo.enums.ProductStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,7 +11,6 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Collection;
 import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
@@ -35,20 +32,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Object[]> countProductsPerCategory();
 
     List<Product> findByStatusOrderByNameAsc(ProductStatus status);
-
-    @EntityGraph(attributePaths = "category")
-    @Query("""
-            select p from Product p
-            where p.status = com.example.demo.enums.ProductStatus.INACTIVE
-              and p.stockQuantity > 0
-              and exists (select d.id from ProductListingDetails d
-                          where d.product.id = p.id and d.saleMode = :saleMode)
-              and not exists (select a.id from Auction a
-                              where a.product.id = p.id and a.status in :runningStatuses)
-            order by p.name, p.id
-            """)
-    List<Product> findAuctionableProducts(@Param("saleMode") SaleMode saleMode,
-                                          @Param("runningStatuses") Collection<AuctionStatus> runningStatuses);
 
     @EntityGraph(attributePaths = "category")
     List<Product> findTop8ByStatusOrderByCreatedAtDesc(ProductStatus status);

@@ -451,6 +451,311 @@ body {
     color: #777b89;
 }
 
+.shop-nav .navbar-brand,
+.shop-nav .navbar-collapse,
+.shop-nav .navbar-collapse .d-flex,
+.shop-nav .input-group,
+.shop-nav .navbar-toggler,
+.shop-nav .navbar-auth-button,
+.shop-nav .navbar-search-button,
+.navbar-cart-button {
+    align-items: center;
+}
+
+.shop-nav .navbar-toggler,
+.shop-nav .navbar-auth-button,
+.shop-nav .navbar-search-button,
+.navbar-cart-button {
+    height: 44px;
+    min-height: 44px;
+}
+
+.shop-nav .navbar-auth-button,
+.shop-nav .navbar-search-button,
+.navbar-cart-button {
+    display: inline-flex;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.shop-nav .navbar-auth-button {
+    padding: 0.375rem 0.75rem;
+    line-height: 1;
+}
+
+.navbar-cart-button {
+    width: 44px;
+    flex: 0 0 44px;
+    padding: 0;
+}
+
+.navbar-cart-button i {
+    line-height: 1;
+}
+
+.shop-nav-utility {
+    order: 3;
+}
+
+.shop-nav-account-actions {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+}
+
+.shop-nav-signed-in {
+    flex-wrap: nowrap;
+}
+
+.shop-profile-button,
+.shop-logout-button {
+    height: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.65rem;
+    white-space: nowrap;
+}
+
+.shop-profile-button.dropdown-toggle::after {
+    display: none;
+}
+
+.shop-profile-chevron {
+    font-size: 0.65rem;
+}
+
+.shop-profile-menu {
+    z-index: 1100;
+    min-width: 12rem;
+    padding: 0.4rem;
+    border: 1px solid rgba(212, 160, 23, 0.28);
+    border-radius: 0.75rem;
+    background: #151823;
+    box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.4);
+}
+
+.shop-profile-menu .dropdown-item {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    border-radius: 0.5rem;
+    color: #f4f4f5;
+}
+
+.shop-profile-menu .dropdown-item:hover,
+.shop-profile-menu .dropdown-item:focus-visible {
+    background: rgba(212, 160, 23, 0.14);
+    color: #d4a017;
+}
+
+.shop-profile-menu .dropdown-item.active,
+.shop-profile-menu .dropdown-item:active {
+    background: #d4a017;
+    color: #11131c;
+}
+
+.shop-logout-button {
+    border-color: rgba(244, 244, 245, 0.65);
+    color: #f4f4f5;
+}
+
+.shop-logout-button:hover,
+.shop-logout-button:focus-visible {
+    border-color: #dc3545;
+    background: #dc3545;
+    color: #fff;
+}
+
+.shop-nav .navbar-search-button {
+    width: 44px;
+    flex: 0 0 44px;
+    padding: 0;
+}
+
+.shop-nav .input-group {
+    height: 44px;
+}
+
+.shop-nav .input-group .form-control,
+.shop-nav .input-group .btn {
+    height: 44px;
+}
+
+.shop-nav .btn:focus-visible,
+.shop-nav .navbar-toggler:focus-visible,
+.cover-actions .btn:focus-visible {
+    outline: 2px solid #d4a017;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px #11131c;
+}
+
+.shop-nav .btn:active,
+.shop-nav .btn.active,
+.cover-actions .btn:active,
+.cover-actions .btn.active {
+    transform: translateY(1px);
+}
+
+.shop-nav .btn:disabled,
+.shop-nav .btn.disabled,
+.cover-actions .btn:disabled,
+.cover-actions .btn.disabled {
+    border-color: #777b89;
+    background: #777b89;
+    color: #e6e7eb;
+    opacity: 0.65;
+    pointer-events: none;
+}
+
+.cover-actions {
+    flex-wrap: nowrap;
+}
+
+.cover-actions .btn {
+    height: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.65rem;
+    font-size: 0.95rem;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.cover-shop-button {
+    padding: 0.75rem 1.25rem;
+}
+
+.cover-chat-button {
+    padding: 0.75rem 1rem;
+}
+
+.cover-actions .btn-gold:active,
+.cover-actions .btn-gold.active {
+    background: #b88913;
+    border-color: #b88913;
+    color: #11131c;
+}
+
+.cover-actions .btn-outline-light {
+    border-color: #f4f4f5;
+    color: #f4f4f5;
+}
+
+.cover-actions .btn-outline-light:hover,
+.cover-actions .btn-outline-light:active,
+.cover-actions .btn-outline-light.active {
+    border-color: #d4a017;
+    background: rgba(212, 160, 23, 0.14);
+    color: #d4a017;
+}
+
+.delivery-location-section {
+    min-width: 0;
+}
+
+.delivery-location-section .btn {
+    min-height: 44px;
+}
+
+.delivery-map {
+    width: 100%;
+    height: 280px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.75rem;
+    background: #1d202c;
+}
+
+.delivery-map .leaflet-control-attribution {
+    background: rgba(13, 15, 26, 0.88);
+    color: #c4c6cf;
+}
+
+.delivery-map .leaflet-control-attribution a {
+    color: #d4a017;
+}
+
+@media (max-width: 575.98px) {
+    .shop-nav .container {
+        align-items: center;
+    }
+
+    .shop-nav-utility {
+        order: 2;
+    }
+
+    .shop-nav .navbar-collapse {
+        order: 3;
+        flex-basis: 100%;
+    }
+
+    .shop-nav-account-actions {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .shop-nav-signed-in {
+        align-items: stretch !important;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .shop-nav-signed-in > *,
+    .shop-profile-dropdown,
+    .shop-profile-button,
+    .shop-logout-form,
+    .shop-logout-button {
+        width: 100%;
+    }
+
+    .shop-profile-button,
+    .shop-logout-button {
+        justify-content: center;
+    }
+
+    .shop-profile-menu {
+        position: static !important;
+        width: 100%;
+        margin-top: 0.35rem !important;
+        transform: none !important;
+    }
+
+    .shop-nav .navbar-collapse .d-flex {
+        width: 100%;
+    }
+
+    .shop-nav .navbar-auth-button {
+        flex: 1 1 0;
+    }
+
+    .cover-actions {
+        max-width: 100%;
+        gap: 0.5rem;
+    }
+
+    .cover-actions .btn {
+        flex: 0 1 auto;
+        padding-right: 0.75rem;
+        padding-left: 0.75rem;
+        font-size: 0.875rem;
+    }
+
+    .delivery-location-section .d-flex {
+        align-items: stretch;
+    }
+
+    .delivery-location-section .d-flex .btn {
+        width: 100%;
+    }
+
+    .delivery-map {
+        height: 240px;
+    }
+}
+
 @media (max-width: 575.98px) {
     .shop-hero {
         padding: 3.5rem 0;
@@ -665,5 +970,749 @@ body {
 
     .cat-strip::-webkit-scrollbar {
         height: 0;
+    }
+}
+
+.register-page main {
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+}
+
+.register-page main .card-dark {
+    border-color: rgba(212, 160, 23, 0.3);
+    border-radius: 1rem;
+    background: linear-gradient(155deg, #181b28, #12141e);
+    box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.24);
+}
+
+.register-page main .form-label {
+    margin-bottom: 0.45rem;
+    color: #e6e7eb;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.register-page main .form-control-dark {
+    min-height: 48px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.register-page main textarea.form-control-dark {
+    min-height: 5rem;
+}
+
+.register-page main .form-control-dark::placeholder {
+    color: #aeb1bd;
+    opacity: 1;
+}
+
+.register-page main .text-secondary {
+    color: #b7bac5 !important;
+}
+
+.register-page main .btn-gold {
+    min-height: 48px;
+    border-radius: 0.65rem;
+}
+
+.register-page main a.text-gold:focus-visible {
+    border-radius: 0.2rem;
+    outline: 2px solid #d4a017;
+    outline-offset: 3px;
+}
+
+@media (max-width: 575.98px) {
+    .register-page main .card-dark {
+        border-radius: 0.85rem;
+    }
+}
+
+.shop-home-page {
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+}
+
+.shop-home-page .cover {
+    height: auto;
+    min-height: clamp(18rem, 35vw, 26.25rem);
+    padding-block: 1.25rem;
+}
+
+.shop-home-page .cover-content {
+    height: auto;
+    min-height: inherit;
+}
+
+.shop-home-page .cover-title {
+    line-height: 1.25;
+}
+
+.shop-home-page .cover-tagline {
+    max-width: 35rem;
+    line-height: 1.55;
+}
+
+.shop-home-page .cat-chip-name {
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+    line-height: 1.4;
+}
+
+.product-catalog-page {
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+}
+
+.product-catalog-page .catalog-header {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid rgba(212, 160, 23, 0.24);
+    border-radius: 1rem;
+    background:
+        radial-gradient(circle at 100% 0, rgba(212, 160, 23, 0.1), transparent 18rem),
+        linear-gradient(145deg, #181b28, #12141e);
+}
+
+.product-catalog-page .catalog-header .section-title {
+    font-size: clamp(1.6rem, 4vw, 2.25rem);
+    line-height: 1.35;
+}
+
+.product-catalog-page form.card-dark {
+    border-color: rgba(212, 160, 23, 0.2);
+    border-radius: 1rem;
+}
+
+.product-catalog-page .form-control-dark,
+.product-catalog-page .form-select-dark {
+    min-height: 44px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.product-catalog-page .btn {
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+.product-catalog-page .product-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.product-catalog-page .product-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.product-catalog-page .product-title {
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+.product-catalog-page .product-body > small {
+    overflow-wrap: anywhere;
+}
+
+.product-catalog-page .product-body form,
+.product-catalog-page .product-body > .btn {
+    margin-top: auto !important;
+}
+
+.product-catalog-page .product-img-wrap:focus-visible,
+.product-catalog-page .product-title:focus-visible {
+    outline: 2px solid #d4a017;
+    outline-offset: 2px;
+}
+
+.product-detail-page {
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+}
+
+.product-detail-page .detail-image,
+.product-detail-page .detail-image-empty {
+    display: block;
+    width: 100%;
+    height: clamp(18rem, 42vw, 34rem);
+    min-height: 0;
+    max-height: none;
+    padding: 1rem;
+    border: 1px solid rgba(212, 160, 23, 0.24);
+    border-radius: 1rem;
+    background:
+        radial-gradient(circle at 50% 40%, rgba(212, 160, 23, 0.1), transparent 60%),
+        #171a29;
+}
+
+.product-detail-page .product-detail-summary {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid rgba(212, 160, 23, 0.24);
+    border-radius: 1rem;
+    background: linear-gradient(155deg, #181b28, #12141e);
+}
+
+.product-detail-page .product-detail-summary h1 {
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.product-detail-page .detail-price {
+    font-size: clamp(1.35rem, 3vw, 1.8rem);
+}
+
+.product-detail-page .detail-description {
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+.product-detail-page #quantity {
+    max-width: 32vw;
+}
+
+.product-detail-page form .btn {
+    min-height: 48px;
+    border-radius: 0.65rem;
+}
+
+@media (max-width: 575.98px) {
+    .product-detail-page .detail-image,
+    .product-detail-page .detail-image-empty {
+        height: clamp(18rem, 88vw, 26rem);
+        padding: 0.75rem;
+    }
+
+    .product-detail-page .product-detail-summary {
+        border-radius: 0.85rem;
+    }
+}
+
+.shop-cart-page {
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+}
+
+.shop-cart-page > h2 {
+    margin-bottom: 1.5rem;
+    line-height: 1.35;
+}
+
+.shop-cart-page .card-dark {
+    border-color: rgba(212, 160, 23, 0.22);
+    border-radius: 1rem;
+}
+
+.shop-cart-page .table-responsive {
+    border-radius: 0.75rem;
+}
+
+.shop-cart-page .table-responsive table {
+    min-width: 640px;
+}
+
+.shop-cart-page .table-dark-custom {
+    --bs-table-bg: transparent;
+    --bs-table-color: #e8e9f0;
+    --bs-table-border-color: rgba(255, 255, 255, 0.1);
+    --bs-table-hover-bg: rgba(212, 160, 23, 0.06);
+    --bs-table-hover-color: #fff;
+    color: #e8e9f0;
+}
+
+.shop-cart-page .table-dark-custom thead th {
+    color: #d4a017;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.shop-cart-page .qty-input {
+    width: 76px;
+    min-height: 44px;
+    padding-inline: 0.5rem;
+}
+
+.shop-cart-page .table .btn {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+.shop-cart-page .summary-card {
+    border-color: rgba(212, 160, 23, 0.35);
+}
+
+.shop-cart-page .summary-card > a.btn,
+.shop-cart-page .summary-card > div > a.btn {
+    min-height: 48px;
+    border-radius: 0.65rem;
+}
+
+.shop-cart-page .summary-card hr {
+    border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+@media (min-width: 992px) {
+    .shop-cart-page .summary-card {
+        position: sticky;
+        top: 90px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .shop-cart-page .summary-card {
+        position: static;
+    }
+}
+
+.checkout-page {
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+}
+
+.checkout-page > h2 {
+    margin-bottom: 1.5rem;
+    line-height: 1.35;
+}
+
+.checkout-page .card-dark {
+    border-color: rgba(212, 160, 23, 0.22);
+    border-radius: 1rem;
+}
+
+.checkout-page .form-control-dark,
+.checkout-page .form-select-dark {
+    min-height: 44px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.checkout-page textarea.form-control-dark {
+    min-height: 5rem;
+}
+
+.checkout-page .delivery-location-section .btn {
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+.checkout-page .delivery-map {
+    border-color: rgba(212, 160, 23, 0.24);
+    border-radius: 0.85rem;
+}
+
+.checkout-page .summary-card {
+    border-color: rgba(212, 160, 23, 0.35);
+}
+
+.checkout-page .summary-card > .d-flex > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.checkout-page .summary-card > .d-flex > span:last-child {
+    flex-shrink: 0;
+}
+
+.checkout-page .summary-card .btn {
+    min-height: 48px;
+    border-radius: 0.65rem;
+}
+
+@media (min-width: 992px) {
+    .checkout-page .summary-card {
+        position: sticky;
+        top: 90px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .checkout-page .summary-card {
+        position: static;
+    }
+}
+
+.customer-account-page {
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+}
+
+.customer-account-page .card-dark {
+    height: 100%;
+    border-color: rgba(212, 160, 23, 0.22);
+    border-radius: 1rem;
+}
+
+.customer-account-page .form-label {
+    margin-bottom: 0.45rem;
+    color: #e6e7eb;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.customer-account-page .form-control-dark {
+    min-height: 44px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.customer-account-page textarea.form-control-dark {
+    min-height: 5rem;
+}
+
+.customer-account-page .text-secondary {
+    color: #b7bac5 !important;
+}
+
+.customer-account-page form .btn {
+    min-height: 48px;
+    border-radius: 0.65rem;
+}
+
+@media (max-width: 575.98px) {
+    .customer-account-page form .btn {
+        width: 100%;
+    }
+
+    .customer-account-page .card-dark {
+        border-radius: 0.85rem;
+    }
+}
+
+.customer-orders-page {
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+}
+
+.customer-orders-page > h2 {
+    margin-bottom: 1.5rem;
+    line-height: 1.35;
+}
+
+.customer-orders-page > .card-dark {
+    border-color: rgba(212, 160, 23, 0.22);
+    border-radius: 1rem;
+}
+
+.customer-orders-page .table-responsive {
+    border-radius: 0.75rem;
+}
+
+.customer-orders-page .table-responsive table {
+    min-width: 760px;
+}
+
+.customer-orders-page .table-dark-custom {
+    --bs-table-bg: transparent;
+    --bs-table-color: #e8e9f0;
+    --bs-table-border-color: rgba(255, 255, 255, 0.1);
+    --bs-table-hover-bg: rgba(212, 160, 23, 0.06);
+    --bs-table-hover-color: #fff;
+    color: #e8e9f0;
+}
+
+.customer-orders-page .table-dark-custom thead th {
+    color: #d4a017;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.customer-orders-page .table .btn {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+.customer-orders-page .pagination .page-link {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.customer-order-detail-page {
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+}
+
+.customer-order-detail-page .card-dark {
+    border-color: rgba(212, 160, 23, 0.22);
+    border-radius: 1rem;
+}
+
+.customer-order-detail-page .table-responsive {
+    border-radius: 0.75rem;
+}
+
+.customer-order-detail-page .table-responsive table {
+    min-width: 600px;
+}
+
+.customer-order-detail-page .table-dark-custom {
+    --bs-table-bg: transparent;
+    --bs-table-color: #e8e9f0;
+    --bs-table-border-color: rgba(255, 255, 255, 0.1);
+    --bs-table-hover-bg: rgba(212, 160, 23, 0.06);
+    --bs-table-hover-color: #fff;
+    color: #e8e9f0;
+}
+
+.customer-order-detail-page .table-dark-custom thead th {
+    color: #d4a017;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.customer-order-detail-page .order-steps {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.customer-order-detail-page .order-steps li {
+    position: relative;
+    min-width: 0;
+    flex: 1;
+    color: #aeb1bd;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.customer-order-detail-page .order-steps li::before {
+    position: absolute;
+    top: 17px;
+    left: -50%;
+    width: 100%;
+    height: 2px;
+    background: #3a3e4d;
+    content: "";
+}
+
+.customer-order-detail-page .order-steps li:first-child::before {
+    display: none;
+}
+
+.customer-order-detail-page .order-steps li.done {
+    color: #e6e7eb;
+}
+
+.customer-order-detail-page .order-steps li.done::before {
+    background: #d4a017;
+}
+
+.customer-order-detail-page .order-steps .dot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.5rem;
+    border: 2px solid #3a3e4d;
+    border-radius: 50%;
+    background: #202333;
+    font-weight: 700;
+}
+
+.customer-order-detail-page .order-steps li.done .dot {
+    border-color: #d4a017;
+    background: #d4a017;
+    color: #11131c;
+}
+
+.customer-order-detail-page .order-steps li > div:not(.dot) {
+    padding-inline: 0.15rem;
+}
+
+.customer-order-detail-page .text-secondary,
+.customer-order-detail-page small.text-secondary {
+    color: #b7bac5 !important;
+}
+
+.customer-order-detail-page .row .card-dark > div {
+    overflow-wrap: anywhere;
+}
+
+.customer-order-detail-page .card-dark .btn {
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+@media (max-width: 575.98px) {
+    .customer-order-detail-page .order-steps li {
+        font-size: 0.72rem;
+    }
+
+    .customer-order-detail-page .order-steps .dot {
+        width: 34px;
+        height: 34px;
+    }
+}
+
+.contact-page {
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+}
+
+.contact-page .contact-header {
+    max-width: 48rem;
+    margin-inline: auto;
+}
+
+.contact-page .contact-header .section-title {
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.contact-page .card-dark,
+.contact-page .contact-side-card {
+    border-radius: 1rem;
+}
+
+.contact-page .contact-details li {
+    align-items: flex-start;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.contact-page .contact-details li > i {
+    flex: 0 0 1.2rem;
+}
+
+.contact-page .contact-details a {
+    overflow-wrap: anywhere;
+}
+
+.contact-page .btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.65rem;
+}
+
+.contact-page .btn:focus-visible {
+    outline: 2px solid #f1c75b;
+    outline-offset: 3px;
+}
+
+.about-document {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+}
+
+.about-document > nav {
+    display: flex;
+    min-height: 64px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(212, 160, 23, 0.2);
+    background: #11131e;
+    color: #777b89;
+}
+
+.about-document > nav a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.6rem;
+    color: #e6e7eb;
+    text-decoration: none;
+}
+
+.about-document > nav a:hover,
+.about-document > nav a:focus-visible {
+    background: rgba(212, 160, 23, 0.12);
+    color: #d4a017;
+}
+
+.about-document > nav a:focus-visible {
+    outline: 2px solid #f1c75b;
+    outline-offset: 2px;
+}
+
+.about-page {
+    width: min(100% - 2rem, 68rem);
+    flex: 1;
+    margin: clamp(2rem, 8vh, 5rem) auto;
+}
+
+.about-card {
+    padding: clamp(1.5rem, 5vw, 3rem);
+    border: 1px solid rgba(212, 160, 23, 0.28);
+    border-radius: 1rem;
+    background:
+        radial-gradient(circle at 100% 0, rgba(212, 160, 23, 0.1), transparent 22rem),
+        linear-gradient(145deg, #181b28, #12141e);
+    box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.22);
+}
+
+.about-card h1 {
+    margin-bottom: 1rem;
+    color: #f4f4f5;
+    font-size: clamp(1.75rem, 5vw, 2.75rem);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.about-card p {
+    margin-bottom: 0;
+    color: #c4c6cf;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+.about-document > footer {
+    padding: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    color: #b7bac5;
+    text-align: center;
+}
+
+.about-document > footer p {
+    margin: 0;
+}
+
+@media (max-width: 575.98px) {
+    .contact-page .contact-header {
+        margin-bottom: 2rem !important;
+    }
+
+    .contact-page .card-dark,
+    .contact-page .contact-side-card {
+        border-radius: 0.85rem;
+    }
+
+    .contact-page .contact-side-card .btn {
+        width: 100%;
+    }
+
+    .about-document > nav {
+        gap: 0.25rem;
+        padding-inline: 0.5rem;
+    }
+
+    .about-document > nav a {
+        padding-inline: 0.55rem;
+    }
+
+    .about-page {
+        width: min(100% - 1.5rem, 68rem);
+        margin-block: 1.5rem;
     }
 }

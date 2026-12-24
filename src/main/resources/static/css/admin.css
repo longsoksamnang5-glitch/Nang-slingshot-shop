@@ -255,3 +255,720 @@ select option { background: #171A29; color: #fff; }
     justify-content: center;
     color: #6c708a;
 }
+
+.dashboard-page .card-dark {
+    border-radius: 1rem;
+}
+
+.dashboard-page .stat-label {
+    color: #c4c6cf;
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+    line-height: 1.45;
+    text-transform: none;
+}
+
+.dashboard-page .stat-value {
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-page .table-responsive {
+    border-radius: 0.75rem;
+}
+
+.dashboard-page .table-responsive table {
+    min-width: 640px;
+}
+
+.products-list-page .card-dark {
+    border-radius: 1rem;
+}
+
+.products-list-page .form-label {
+    color: #e6e7eb;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.products-list-page .form-control-dark,
+.products-list-page .form-select-dark {
+    min-height: 44px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.products-list-page .form-control-dark::placeholder {
+    color: #b7bac5;
+    opacity: 1;
+}
+
+.products-list-page .btn {
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+.products-list-page .table-responsive {
+    border-radius: 0.75rem;
+}
+
+.products-list-page .table-responsive table {
+    min-width: 880px;
+}
+
+.products-list-page .table-dark-custom thead th {
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.products-list-page .table .btn {
+    min-width: 44px;
+}
+
+.products-list-page .table td:nth-child(2) {
+    min-width: 180px;
+    overflow-wrap: anywhere;
+}
+
+.products-list-page .btn:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+.customers-list-page .card-dark {
+    border-radius: 1rem;
+}
+
+.customers-list-page .form-label {
+    color: #e6e7eb;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.customers-list-page .form-control-dark {
+    min-height: 44px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.customers-list-page .form-control-dark::placeholder {
+    color: #b7bac5;
+    opacity: 1;
+}
+
+.customers-list-page .btn {
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+.customers-list-page .table-responsive {
+    border-radius: 0.75rem;
+}
+
+.customers-list-page .table-responsive table {
+    min-width: 860px;
+}
+
+.customers-list-page .table-dark-custom thead th {
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.customers-list-page .table .btn {
+    min-width: 44px;
+}
+
+.customers-list-page .table td:first-child {
+    min-width: 190px;
+    overflow-wrap: anywhere;
+}
+
+.customers-list-page > p.text-secondary,
+.customers-list-page small.text-secondary {
+    color: #b7bac5 !important;
+}
+
+.orders-list-page .card-dark {
+    border-radius: 1rem;
+}
+
+.orders-list-page .form-label {
+    color: #e6e7eb;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.orders-list-page .form-control-dark,
+.orders-list-page .form-select-dark {
+    min-height: 44px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.orders-list-page .form-control-dark::placeholder {
+    color: #b7bac5;
+    opacity: 1;
+}
+
+.orders-list-page .btn {
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+.orders-list-page .table-responsive {
+    border-radius: 0.75rem;
+}
+
+.orders-list-page .table-responsive table {
+    min-width: 900px;
+}
+
+.orders-list-page .table-dark-custom thead th {
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.orders-list-page .table .btn {
+    min-width: 44px;
+}
+
+.orders-list-page .table td:nth-child(2) {
+    min-width: 170px;
+    overflow-wrap: anywhere;
+}
+
+.orders-list-page .table .text-secondary {
+    color: #b7bac5 !important;
+}
+
+.categories-list-page .card-dark {
+    border-radius: 1rem;
+}
+
+.categories-list-page .form-label {
+    color: #e6e7eb;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.categories-list-page .form-control-dark,
+.categories-list-page .form-select-dark {
+    min-height: 44px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.categories-list-page .form-control-dark::placeholder {
+    color: #b7bac5;
+    opacity: 1;
+}
+
+.categories-list-page .btn {
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+.categories-list-page .table-responsive {
+    border-radius: 0.75rem;
+}
+
+.categories-list-page .table-responsive table {
+    min-width: 720px;
+}
+
+.categories-list-page .table-dark-custom thead th {
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.categories-list-page .table .btn {
+    min-width: 44px;
+}
+
+.categories-list-page .table td:nth-child(2) {
+    min-width: 150px;
+}
+
+.categories-list-page .table td:nth-child(3) {
+    min-width: 260px;
+    overflow-wrap: anywhere;
+}
+
+.inventory-page .card-dark {
+    border-radius: 1rem;
+}
+
+.inventory-page .stat-label {
+    color: #c4c6cf;
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+    line-height: 1.45;
+    text-transform: none;
+}
+
+.inventory-page .stat-value {
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.inventory-page > .d-flex .btn,
+.inventory-page .table .btn {
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+.inventory-page .form-label {
+    color: #e6e7eb;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.inventory-page .form-select-dark {
+    min-height: 44px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.inventory-page .table-responsive {
+    border-radius: 0.75rem;
+}
+
+.inventory-page .table-dark-custom thead th {
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.inventory-page #alerts .table-responsive table {
+    min-width: 520px;
+}
+
+.inventory-page .card-dark > .table-responsive table {
+    min-width: 1120px;
+}
+
+.inventory-page .card-dark > .table-responsive td:nth-child(2),
+.inventory-page .card-dark > .table-responsive td:nth-child(8),
+.inventory-page .card-dark > .table-responsive td:nth-child(9) {
+    overflow-wrap: anywhere;
+}
+
+.inventory-page .btn:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+.suppliers-page .card-dark {
+    border-radius: 1rem;
+}
+
+.suppliers-page .form-label {
+    color: #e6e7eb;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.suppliers-page .form-control-dark {
+    min-height: 44px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.suppliers-page textarea.form-control-dark {
+    min-height: 88px;
+    line-height: 1.55;
+    resize: vertical;
+}
+
+.suppliers-page .form-control-dark:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 0.2rem rgba(212, 160, 23, 0.25);
+}
+
+.suppliers-page .btn {
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+.suppliers-page .table-responsive {
+    border-radius: 0.75rem;
+}
+
+.suppliers-page .table-responsive table {
+    min-width: 780px;
+}
+
+.suppliers-page .table-dark-custom thead th {
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.suppliers-page .table td:nth-child(1) {
+    min-width: 130px;
+    overflow-wrap: anywhere;
+}
+
+.suppliers-page .table td:nth-child(2) {
+    min-width: 120px;
+    overflow-wrap: anywhere;
+}
+
+.suppliers-page .table td:nth-child(3),
+.suppliers-page .table td:nth-child(4) {
+    min-width: 180px;
+    overflow-wrap: anywhere;
+}
+
+.suppliers-page .table .btn {
+    min-width: 44px;
+}
+
+.suppliers-page .btn:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+.stock-in-page .card-dark,
+.stock-out-page .card-dark {
+    border-radius: 1rem;
+}
+
+.stock-in-page .form-label,
+.stock-out-page .form-label {
+    color: #e6e7eb;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.stock-in-page .form-control-dark,
+.stock-in-page .form-select-dark,
+.stock-out-page .form-control-dark,
+.stock-out-page .form-select-dark {
+    min-height: 44px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.stock-in-page textarea.form-control-dark,
+.stock-out-page textarea.form-control-dark {
+    min-height: 88px;
+    line-height: 1.55;
+    resize: vertical;
+}
+
+.stock-in-page .form-control-dark:focus,
+.stock-in-page .form-select-dark:focus,
+.stock-out-page .form-control-dark:focus,
+.stock-out-page .form-select-dark:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 0.2rem rgba(212, 160, 23, 0.25);
+}
+
+.stock-in-page .btn,
+.stock-out-page .btn {
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+.stock-in-page .form-check-input {
+    width: 1.15em;
+    height: 1.15em;
+    margin-top: 0.2em;
+}
+
+.stock-in-page .form-check-label {
+    color: #c4c6cf !important;
+    line-height: 1.55;
+}
+
+.stock-in-page #stockInfo,
+.stock-out-page #outInfo,
+.stock-out-page #adjInfo {
+    min-height: 44px;
+    padding: 0.65rem 0.8rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.65rem;
+    line-height: 1.6;
+}
+
+.stock-in-page .btn:focus-visible,
+.stock-out-page .btn:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+.users-list-page .card-dark {
+    border-radius: 1rem;
+}
+
+.users-list-page .form-label {
+    color: #e6e7eb;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.users-list-page .form-control-dark,
+.users-list-page .form-select-dark {
+    min-height: 44px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.users-list-page .form-control-dark::placeholder {
+    color: #b7bac5;
+    opacity: 1;
+}
+
+.users-list-page .btn {
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+.users-list-page .table-responsive {
+    border-radius: 0.75rem;
+}
+
+.users-list-page .table-responsive table {
+    min-width: 900px;
+}
+
+.users-list-page .table-dark-custom thead th {
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.users-list-page .table td:nth-child(1),
+.users-list-page .table td:nth-child(2) {
+    min-width: 140px;
+    overflow-wrap: anywhere;
+}
+
+.users-list-page .table td:last-child {
+    min-width: 210px;
+}
+
+.users-list-page .table .btn {
+    min-width: 44px;
+}
+
+.users-list-page > small.text-secondary {
+    color: #b7bac5 !important;
+    line-height: 1.65;
+}
+
+.users-list-page .btn:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+.sales-report-page .card-dark {
+    border-radius: 1rem;
+}
+
+.sales-report-page .form-label {
+    color: #e6e7eb;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.sales-report-page .form-control-dark {
+    min-height: 44px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.sales-report-page .btn {
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+.sales-report-page .chart-box {
+    min-width: 0;
+}
+
+.sales-report-page .table-responsive {
+    border-radius: 0.75rem;
+}
+
+.sales-report-page .table-responsive table {
+    min-width: 620px;
+}
+
+.sales-report-page .table-dark-custom thead th {
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.sales-report-page .btn:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .sales-report-page .chart-box {
+        height: 240px;
+    }
+
+    .sales-report-page .stat-card {
+        padding: 1rem;
+        gap: 0.75rem;
+    }
+
+    .sales-report-page .stat-value {
+        font-size: 1.3rem;
+    }
+}
+
+.user-form-page .card-dark {
+    width: 100%;
+    border-radius: 1rem;
+}
+
+.user-form-page .form-label {
+    color: #e6e7eb;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.user-form-page .form-control-dark,
+.user-form-page .form-select-dark {
+    min-height: 44px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.user-form-page .form-control-dark:focus,
+.user-form-page .form-select-dark:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 0.2rem rgba(212, 160, 23, 0.25);
+}
+
+.user-form-page .btn {
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+.user-form-page small.text-secondary {
+    display: inline-block;
+    color: #b7bac5 !important;
+    line-height: 1.6;
+}
+
+.user-form-page .btn:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .user-form-page .card-dark {
+        padding: 1.25rem !important;
+    }
+
+    .user-form-page .mt-4 > .btn,
+    .user-form-page form > .btn {
+        margin: 0.25rem 0.25rem 0 0 !important;
+    }
+}
+
+.expenses-list-page .card-dark,
+.expense-form-page .card-dark {
+    border-radius: 1rem;
+}
+
+.expenses-list-page .form-label,
+.expense-form-page .form-label {
+    color: #e6e7eb;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.expenses-list-page .form-control-dark,
+.expenses-list-page .form-select-dark,
+.expense-form-page .form-control-dark,
+.expense-form-page .form-select-dark {
+    min-height: 44px;
+    border-color: #3a3e4d;
+    border-radius: 0.65rem;
+}
+
+.expenses-list-page .form-control-dark::placeholder {
+    color: #b7bac5;
+    opacity: 1;
+}
+
+.expense-form-page textarea.form-control-dark {
+    min-height: 100px;
+    line-height: 1.55;
+    resize: vertical;
+}
+
+.expenses-list-page .btn,
+.expense-form-page .btn {
+    min-height: 44px;
+    border-radius: 0.65rem;
+}
+
+.expenses-list-page .table-responsive {
+    border-radius: 0.75rem;
+}
+
+.expenses-list-page .table-responsive table {
+    min-width: 980px;
+}
+
+.expenses-list-page .table-dark-custom thead th {
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.expenses-list-page .table td:nth-child(2) {
+    min-width: 160px;
+    overflow-wrap: anywhere;
+}
+
+.expenses-list-page .table td:nth-child(3) {
+    min-width: 120px;
+}
+
+.expenses-list-page .table td:nth-child(5) {
+    min-width: 220px;
+    overflow-wrap: anywhere;
+}
+
+.expenses-list-page .table .btn {
+    min-width: 44px;
+}
+
+.expenses-list-page .btn:focus-visible,
+.expense-form-page .btn:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .expense-form-page .card-dark {
+        padding: 1.25rem !important;
+    }
+
+    .expense-form-page .mt-4 > .btn {
+        margin: 0.25rem 0.25rem 0 0 !important;
+    }
+}

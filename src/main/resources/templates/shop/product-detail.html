@@ -5,7 +5,7 @@
 
 <div th:replace="~{fragments/shop-layout :: navbar('shop')}"></div>
 
-<main class="container py-4">
+<main class="container py-4 product-detail-page">
 
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -22,7 +22,7 @@
             <div th:unless="${product.imageUrl}" class="detail-image-empty"><i class="fa-solid fa-image"></i></div>
         </div>
 
-        <div class="col-12 col-md-6">
+        <div class="col-12 col-md-6 product-detail-summary">
             <span class="badge bg-secondary mb-2" th:text="${product.categoryName}">Category</span>
             <h1 class="h2 fw-bold" th:text="${product.name}">Product name</h1>
             <div class="text-secondary mb-3">Code: <span th:text="${product.sku}">SKU</span></div>

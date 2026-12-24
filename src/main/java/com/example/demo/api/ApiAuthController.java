@@ -1,19 +1,15 @@
 package com.example.demo.api;
 
 import com.example.demo.dto.ApiLoginRequest;
-import com.example.demo.dto.ApiEmailCodeRequest;
-import com.example.demo.dto.ApiEmailRequest;
 import com.example.demo.dto.ApiRegisterRequest;
 import com.example.demo.dto.ApiUserResponse;
 import com.example.demo.dto.RegisterForm;
 import com.example.demo.Entity.ApplicationUser;
-import com.example.demo.config.OtpAwareRememberMeServices;
+import com.example.demo.config.RememberMeCookieServices;
 import com.example.demo.exception.BusinessException;
 import com.example.demo.Repository.ApplicationUserRepository;
 import com.example.demo.service.AccountService;
-import com.example.demo.service.EmailVerificationService;
 import com.example.demo.service.LoginAttemptService;
-import com.example.demo.enums.EmailAuthPurpose;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -31,18 +27,15 @@ public class ApiAuthController {
 
     private final AccountService accountService;
     private final ApplicationUserRepository userRepository;
-    private final EmailVerificationService verificationService;
     private final LoginAttemptService loginAttemptService;
-    private final OtpAwareRememberMeServices rememberMeServices;
+    private final RememberMeCookieServices rememberMeServices;
 
     public ApiAuthController(AccountService accountService,
                              ApplicationUserRepository userRepository,
-                             EmailVerificationService verificationService,
                              LoginAttemptService loginAttemptService,
-                             OtpAwareRememberMeServices rememberMeServices) {
+                             RememberMeCookieServices rememberMeServices) {
         this.accountService = accountService;
         this.userRepository = userRepository;
-        this.verificationService = verificationService;
         this.loginAttemptService = loginAttemptService;
         this.rememberMeServices = rememberMeServices;
     }
@@ -61,26 +54,11 @@ public class ApiAuthController {
         form.setPassword(request.getPassword());
         form.setConfirmPassword(request.getConfirmPassword());
         accountService.register(form);
-        verificationService.sendCodeForEmail(request.getEmail(), EmailAuthPurpose.REGISTRATION);
 
         ApplicationUser user = userRepository.findByUsernameIgnoreCase(request.getUsername().trim())
                 .orElseThrow(() -> new BusinessException("Account not found"));
         return ResponseEntity.created(URI.create("/api/auth/register"))
                 .body(toUser(user));
-    }
-
-    @PostMapping("/verify-email")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void verifyEmail(@Valid @RequestBody ApiEmailCodeRequest request) {
-        verificationService.verifyCodeByEmail(request.getEmail(), request.getCode(),
-                EmailAuthPurpose.REGISTRATION)
-                .orElseThrow(() -> new BadCredentialsException("The code is invalid or expired"));
-    }
-
-    @PostMapping("/resend-verification")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void resendVerification(@Valid @RequestBody ApiEmailRequest request) {
-        verificationService.sendCodeForEmail(request.getEmail(), EmailAuthPurpose.REGISTRATION);
     }
 
     @PostMapping("/login")

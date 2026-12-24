@@ -2,7 +2,6 @@ package com.example.demo.dto;
 
 import com.example.demo.enums.ConditionGrade;
 import com.example.demo.enums.ProductStatus;
-import com.example.demo.enums.SaleMode;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Min;
@@ -53,8 +52,6 @@ public class SecondHandProductForm {
     @DecimalMin(value = "0.00")
     @Digits(integer = 10, fraction = 2)
     private BigDecimal originalPrice;
-    @NotNull(message = "Sale mode is required")
-    private SaleMode saleMode = SaleMode.FIXED_PRICE;
     private String currentImageUrl;
     private int currentStock;
 
@@ -86,8 +83,6 @@ public class SecondHandProductForm {
     public void setYearBought(Integer yearBought) { this.yearBought = yearBought; }
     public BigDecimal getOriginalPrice() { return originalPrice; }
     public void setOriginalPrice(BigDecimal originalPrice) { this.originalPrice = originalPrice; }
-    public SaleMode getSaleMode() { return saleMode; }
-    public void setSaleMode(SaleMode saleMode) { this.saleMode = saleMode; }
     public String getCurrentImageUrl() { return currentImageUrl; }
     public void setCurrentImageUrl(String currentImageUrl) { this.currentImageUrl = currentImageUrl; }
     public int getCurrentStock() { return currentStock; }

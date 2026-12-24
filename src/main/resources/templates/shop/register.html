@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/shop-layout :: head('Create account')}"></head>
-<body>
+<body class="register-page">
 
 <div th:replace="~{fragments/shop-layout :: navbar('')}"></div>
 
@@ -12,6 +12,9 @@
                 <h3 class="mb-1">Create account</h3>
                 <p class="text-secondary">Sign up to order online and follow your orders.</p>
 
+                <div class="alert alert-warning" th:if="${registrationRateLimited}">
+                    Too many registration attempts. Please wait a minute and try again.
+                </div>
                 <form th:action="@{/register}" th:object="${form}" method="post">
 
                     <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
@@ -82,7 +85,7 @@
 
                 <div class="text-center mt-3 small">
                     <span class="text-secondary">Already have an account?</span>
-                    <a th:href="@{/login(continue=${continuePath})}" class="text-gold text-decoration-none">Sign in</a>
+                    <a th:href="@{/login}" class="text-gold text-decoration-none">Sign in</a>
                 </div>
             </div>
         </div>

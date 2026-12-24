@@ -20,6 +20,8 @@ public record OrderDetail(
         String shippingAddress,
         String contactPhone,
         String note,
+        BigDecimal shippingLatitude,
+        BigDecimal shippingLongitude,
         PaymentMethod paymentMethod,
         PaymentStatus paymentStatus,
         LocalDateTime paidAt,

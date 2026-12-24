@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460" role="img"
+     aria-labelledby="title description">
+    <title id="title">NANG Slingshot Shop illustration</title>
+    <desc id="description">A green outdoor shop with a wooden slingshot and a flying target ball.</desc>
+    <defs>
+        <linearGradient id="sky" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#b8e6c1" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#b8e6c1" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="wood" x1="0" x2="1">
+            <stop offset="0" stop-color="#c88a50"/>
+            <stop offset="1" stop-color="#f0bd78"/>
+        </linearGradient>
+        <linearGradient id="awning" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#e0b95f"/>
+            <stop offset="1" stop-color="#c99238"/>
+        </linearGradient>
+    </defs>
+    <circle cx="326" cy="228" r="205" fill="url(#sky)"/>
+    <path d="M66 364c57-49 112-48 169-10 55-55 119-53 182-8 48-38 103-35 157 6v70H66z"
+          fill="#2d7654" opacity=".58"/>
+    <path d="M92 393c69-38 140-29 202 7 70-41 142-39 224-3 27-9 49-9 72-1v26H92z"
+          fill="#4a9668" opacity=".45"/>
+
+    <g aria-hidden="true">
+        <path d="M352 165h187v196H352z" fill="#e1cf9d"/>
+        <path d="m334 169 111-80 112 80z" fill="#d9e7d0"/>
+        <path d="m334 169 111-80 112 80" fill="none" stroke="#f4f3dc" stroke-linecap="round"
+              stroke-linejoin="round" stroke-width="12"/>
+        <path d="M340 169h211v39H340z" fill="url(#awning)"/>
+        <path d="M340 169h35v39h-35zm70 0h35v39h-35zm71 0h35v39h-35z"
+              fill="#f3e7c4" opacity=".92"/>
+        <path d="M365 224h61v58h-61z" fill="#9dc7a8"/>
+        <path d="M373 232h45v42h-45z" fill="#244f3a"/>
+        <path d="M457 221h53v140h-53z" fill="#8f6745"/>
+        <path d="M466 232h35v129h-35z" fill="#bb8754"/>
+        <circle cx="494" cy="296" r="3.5" fill="#f5dfa4"/>
+        <path d="M350 361h190" stroke="#e9ddbd" stroke-linecap="round" stroke-width="8"/>
+        <path d="M339 208h212" stroke="#557b56" stroke-linecap="round" stroke-width="5"/>
+        <path d="M376 145h20v18h-20zm42-15h20v18h-20zm43-14h20v18h-20z"
+              fill="#739a6d" opacity=".75"/>
+    </g>
+
+    <g aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M213 398c5-58 24-105 48-145 15-26 22-53 20-84"
+              fill="none" stroke="#7d5133" stroke-width="28"/>
+        <path d="M281 169c-3-32-14-55-39-79" fill="none" stroke="url(#wood)" stroke-width="28"/>
+        <path d="M281 169c9-34 25-55 52-74" fill="none" stroke="url(#wood)" stroke-width="28"/>
+        <path d="M242 88c15 32 28 54 39 81 19-30 36-54 52-74"
+              fill="none" stroke="#b8e6c1" stroke-width="5"/>
+        <path d="M242 88c13 5 25 6 39 2 14-4 29-8 45-5"
+              fill="none" stroke="#f1d89c" stroke-width="5"/>
+        <path d="M260 125c12 2 20 1 31-3" fill="none" stroke="#f1d89c" stroke-width="4"/>
+        <path d="M216 397c-17 11-27 21-33 34" fill="none" stroke="#7d5133" stroke-width="22"/>
+    </g>
+
+    <g aria-hidden="true">
+        <circle cx="345" cy="95" r="18" fill="#f3cd6c"/>
+        <circle cx="345" cy="95" r="8" fill="#fff3c7"/>
+        <path d="M367 79l17-13m-13 30 20-2m-31-43 4-18" fill="none" stroke="#f3cd6c"
+              stroke-linecap="round" stroke-width="4"/>
+        <circle cx="160" cy="178" r="5" fill="#d8efd1" opacity=".9"/>
+        <circle cx="203" cy="218" r="3" fill="#d8efd1" opacity=".7"/>
+        <circle cx="573" cy="119" r="4" fill="#d8efd1" opacity=".8"/>
+    </g>
+</svg>

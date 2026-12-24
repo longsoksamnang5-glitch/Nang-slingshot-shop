@@ -5,6 +5,7 @@ import com.example.demo.Entity.EmailAuthToken;
 import com.example.demo.Repository.ApplicationUserRepository;
 import com.example.demo.Repository.EmailAuthTokenRepository;
 import com.example.demo.enums.EmailAuthPurpose;
+import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -38,30 +39,47 @@ class EmailVerificationServiceTest {
     }
 
     @Test
-    void validRegistrationCodeIsConsumedAndMarksTheAccountVerified() {
+    void unverifiedAccountCanRequestPasswordResetCodeWithoutBecomingVerified() {
         ApplicationUser user = user();
-        EmailAuthToken token = token(user, EmailAuthPurpose.REGISTRATION, "123456");
-        when(userRepository.findByUsernameIgnoreCase("sam")).thenReturn(Optional.of(user));
-        when(tokenRepository.lockByUserIdAndPurpose(17L, EmailAuthPurpose.REGISTRATION))
+        when(userRepository.findByEmailIgnoreCase("sam@example.com")).thenReturn(Optional.of(user));
+        when(tokenRepository.findByUserIdAndPurpose(17L, EmailAuthPurpose.PASSWORD_RESET))
+                .thenReturn(Optional.empty());
+        when(mailSender.createMimeMessage()).thenReturn(mock(MimeMessage.class));
+
+        verificationService.sendCodeForEmail("sam@example.com", EmailAuthPurpose.PASSWORD_RESET);
+
+        assertFalse(user.isEmailVerified());
+        verify(tokenRepository).save(argThat(token ->
+                token.getPurpose() == EmailAuthPurpose.PASSWORD_RESET
+                        && token.getUser() == user
+                        && token.getExpiresAt().isAfter(Instant.now())));
+    }
+
+    @Test
+    void validPasswordResetCodeIsConsumedWithoutMarkingEmailVerified() {
+        ApplicationUser user = user();
+        EmailAuthToken token = token(user, EmailAuthPurpose.PASSWORD_RESET, "123456");
+        when(userRepository.findByEmailIgnoreCase("sam@example.com")).thenReturn(Optional.of(user));
+        when(tokenRepository.lockByUserIdAndPurpose(17L, EmailAuthPurpose.PASSWORD_RESET))
                 .thenReturn(Optional.of(token));
 
-        assertTrue(verificationService.verifyCode("sam", "123456",
-                EmailAuthPurpose.REGISTRATION).isPresent());
+        assertTrue(verificationService.verifyCodeByEmail("sam@example.com", "123456",
+                EmailAuthPurpose.PASSWORD_RESET).isPresent());
 
-        assertTrue(user.isEmailVerified());
+        assertFalse(user.isEmailVerified());
         verify(tokenRepository).delete(token);
-        verify(userRepository).save(user);
     }
 
     @Test
     void incorrectCodeIncrementsPersistentAttemptCount() {
         ApplicationUser user = user();
-        EmailAuthToken token = token(user, EmailAuthPurpose.LOGIN, "123456");
-        when(userRepository.findByUsernameIgnoreCase("sam")).thenReturn(Optional.of(user));
-        when(tokenRepository.lockByUserIdAndPurpose(17L, EmailAuthPurpose.LOGIN))
+        EmailAuthToken token = token(user, EmailAuthPurpose.PASSWORD_RESET, "123456");
+        when(userRepository.findByEmailIgnoreCase("sam@example.com")).thenReturn(Optional.of(user));
+        when(tokenRepository.lockByUserIdAndPurpose(17L, EmailAuthPurpose.PASSWORD_RESET))
                 .thenReturn(Optional.of(token));
 
-        assertTrue(verificationService.verifyCode("sam", "000000", EmailAuthPurpose.LOGIN).isEmpty());
+        assertTrue(verificationService.verifyCodeByEmail(
+                "sam@example.com", "000000", EmailAuthPurpose.PASSWORD_RESET).isEmpty());
 
         assertEquals(1, token.getAttemptCount());
         verify(tokenRepository).save(token);
@@ -71,15 +89,26 @@ class EmailVerificationServiceTest {
     @Test
     void expiredCodeIsRejectedAndRemoved() {
         ApplicationUser user = user();
-        EmailAuthToken token = token(user, EmailAuthPurpose.LOGIN, "123456");
+        EmailAuthToken token = token(user, EmailAuthPurpose.PASSWORD_RESET, "123456");
         token.setExpiresAt(Instant.now().minusSeconds(1));
-        when(userRepository.findByUsernameIgnoreCase("sam")).thenReturn(Optional.of(user));
-        when(tokenRepository.lockByUserIdAndPurpose(17L, EmailAuthPurpose.LOGIN))
+        when(userRepository.findByEmailIgnoreCase("sam@example.com")).thenReturn(Optional.of(user));
+        when(tokenRepository.lockByUserIdAndPurpose(17L, EmailAuthPurpose.PASSWORD_RESET))
                 .thenReturn(Optional.of(token));
 
-        assertTrue(verificationService.verifyCode("sam", "123456", EmailAuthPurpose.LOGIN).isEmpty());
+        assertTrue(verificationService.verifyCodeByEmail(
+                "sam@example.com", "123456", EmailAuthPurpose.PASSWORD_RESET).isEmpty());
 
         verify(tokenRepository).delete(token);
+    }
+
+    @Test
+    void nonPasswordResetPurposeIsRejected() {
+        assertThrows(IllegalArgumentException.class, () ->
+                verificationService.sendCodeForEmail("sam@example.com", EmailAuthPurpose.REGISTRATION));
+        assertThrows(IllegalArgumentException.class, () ->
+                verificationService.verifyCodeByEmail(
+                        "sam@example.com", "123456", EmailAuthPurpose.LOGIN));
+        verifyNoInteractions(userRepository, tokenRepository, mailSender);
     }
 
     private ApplicationUser user() {

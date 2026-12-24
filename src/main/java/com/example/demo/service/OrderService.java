@@ -131,6 +131,7 @@ public class OrderService {
                 o.getId(), o.getOrderNumber(), o.getStatus(), o.getCreatedAt(), o.getUpdatedAt(),
                 o.getCustomer().getFullName(), o.getCustomer().getPhone(), o.getCustomer().getEmail(),
                 o.getShippingAddress(), o.getContactPhone(), o.getNote(),
+                o.getShippingLatitude(), o.getShippingLongitude(),
                 o.getPaymentMethod(), paymentStatus, payment == null ? null : payment.getPaidAt(),
                 o.getSubtotal(), o.getShippingFee(), o.getTotalAmount(),
                 o.isStockDeducted(),
@@ -208,8 +209,27 @@ public class OrderService {
     public Order createOrder(Customer customer, List<OrderLine> requested, BigDecimal shippingFee,
                              PaymentMethod method, String shippingAddress, String contactPhone,
                              String note, String username) {
+        return createOrder(customer, requested, shippingFee, method, shippingAddress, contactPhone,
+                note, null, null, username);
+    }
+
+    @Transactional
+    public Order createOrder(Customer customer, List<OrderLine> requested, BigDecimal shippingFee,
+                             PaymentMethod method, String shippingAddress, String contactPhone,
+                             String note, BigDecimal shippingLatitude, BigDecimal shippingLongitude,
+                             String username) {
         if (requested == null || requested.isEmpty()) {
             throw new BusinessException("Add at least one product to the order");
+        }
+        if ((shippingLatitude == null) != (shippingLongitude == null)) {
+            throw new BusinessException("Latitude and longitude must be provided together");
+        }
+        if (shippingLatitude != null
+                && (shippingLatitude.compareTo(BigDecimal.valueOf(-90)) < 0
+                || shippingLatitude.compareTo(BigDecimal.valueOf(90)) > 0
+                || shippingLongitude.compareTo(BigDecimal.valueOf(-180)) < 0
+                || shippingLongitude.compareTo(BigDecimal.valueOf(180)) > 0)) {
+            throw new BusinessException("Shipping coordinates are outside the valid range");
         }
         BigDecimal fee = shippingFee == null ? BigDecimal.ZERO : shippingFee;
         if (fee.signum() < 0) {
@@ -238,6 +258,8 @@ public class OrderService {
         order.setShippingAddress(firstNonBlank(shippingAddress, customer.getAddress()));
         order.setContactPhone(firstNonBlank(contactPhone, customer.getPhone()));
         order.setNote(blankToNull(note));
+        order.setShippingLatitude(shippingLatitude);
+        order.setShippingLongitude(shippingLongitude);
 
         for (Map.Entry<Long, Integer> entry : quantities.entrySet()) {
             Product p = products.get(entry.getKey());

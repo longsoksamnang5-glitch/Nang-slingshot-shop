@@ -1,10 +1,9 @@
 package com.example.demo.Controller;
 
-import com.example.demo.dto.AuctionApiDtos;
+import com.example.demo.dto.SecondHandProductDtos;
 import com.example.demo.dto.ShopProductView;
 import com.example.demo.enums.ConditionGrade;
 import com.example.demo.enums.ProductStatus;
-import com.example.demo.enums.SaleMode;
 import com.example.demo.service.SecondHandShopService;
 import com.example.demo.service.ShopService;
 import org.junit.jupiter.api.Test;
@@ -41,7 +40,7 @@ class HomeControllerTest {
     void homeUsesTheFirstFeaturedProductWithAnImageAsTheHero() {
         ShopProductView noImage = product(1L, null);
         ShopProductView withImage = product(2L, "/uploads/products/slingshot.jpg");
-        AuctionApiDtos.SecondHandProduct secondHandProduct = secondHandProduct();
+        SecondHandProductDtos.SecondHandProduct secondHandProduct = secondHandProduct();
         when(shopService.categories()).thenReturn(List.of());
         when(shopService.featuredProducts()).thenReturn(List.of(noImage, withImage));
         when(secondHandShopService.browse(isNull(), isNull(), isNull(), isNull(),
@@ -75,10 +74,10 @@ class HomeControllerTest {
                 "Product description", BigDecimal.TEN, 5, imageUrl, false, true);
     }
 
-    private static AuctionApiDtos.SecondHandProduct secondHandProduct() {
-        return new AuctionApiDtos.SecondHandProduct(
+    private static SecondHandProductDtos.SecondHandProduct secondHandProduct() {
+        return new SecondHandProductDtos.SecondHandProduct(
                 3L, "Used Slingshot", "USED-3", 1L, "Slingshots",
                 "Product description", BigDecimal.TEN, 1, ProductStatus.ACTIVE, null, List.of(),
-                ConditionGrade.GOOD, null, null, null, null, null, SaleMode.FIXED_PRICE);
+                ConditionGrade.GOOD, null, null, null, null, null);
     }
 }

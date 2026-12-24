@@ -128,7 +128,7 @@ public class ApiOrderController {
         Order order = orderService.createOrder(customer, lines,
                 settingsService.get().shippingFee(), request.getPaymentMethod(),
                 request.getShippingAddress(), request.getContactPhone(), request.getNote(),
-                authentication.getName());
+                request.getLatitude(), request.getLongitude(), authentication.getName());
 
         if (!isStaff(authentication) && request.getItems() == null) {
             cartService.clear(session, principal(authentication.getName()));

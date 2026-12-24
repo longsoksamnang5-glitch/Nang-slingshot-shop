@@ -5,10 +5,17 @@ import com.example.demo.dto.GoogleSignupForm;
 import com.example.demo.Entity.ApplicationUser;
 import com.example.demo.exception.BusinessException;
 import com.example.demo.service.AccountService;
-import com.example.demo.service.EmailVerificationService;
-import com.example.demo.enums.EmailAuthPurpose;
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -16,16 +23,21 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import jakarta.servlet.ServletException;
+import java.io.IOException;
+import java.util.List;
+
 @Controller
 public class GoogleSignupController {
 
     private final AccountService accountService;
-    private final EmailVerificationService verificationService;
+    private final AuthenticationSuccessHandler loginSuccessHandler;
 
     public GoogleSignupController(AccountService accountService,
-                                  EmailVerificationService verificationService) {
+                                  @Qualifier("loginSuccessHandler")
+                                  AuthenticationSuccessHandler loginSuccessHandler) {
         this.accountService = accountService;
-        this.verificationService = verificationService;
+        this.loginSuccessHandler = loginSuccessHandler;
     }
 
     @GetMapping("/google-signup")
@@ -43,7 +55,9 @@ public class GoogleSignupController {
 
     @PostMapping("/google-signup")
     public String register(@Valid @ModelAttribute("form") GoogleSignupForm form,
-                           BindingResult result, HttpSession session, Model model) {
+                           BindingResult result, HttpSession session, Model model,
+                           HttpServletRequest request, HttpServletResponse response)
+            throws IOException, ServletException {
         String email = pendingValue(session, GoogleLoginSuccessHandler.PENDING_GOOGLE_EMAIL);
         String fullName = pendingValue(session, GoogleLoginSuccessHandler.PENDING_GOOGLE_NAME);
         if (email == null || fullName == null) {
@@ -57,18 +71,22 @@ public class GoogleSignupController {
 
         try {
             ApplicationUser user = accountService.registerGoogleCustomer(email, fullName, form.getPhone());
-            verificationService.sendCodeForUsername(user.getUsername(), EmailAuthPurpose.LOGIN);
             session.removeAttribute(GoogleLoginSuccessHandler.PENDING_GOOGLE_EMAIL);
             session.removeAttribute(GoogleLoginSuccessHandler.PENDING_GOOGLE_NAME);
-            AuthController.startLoginVerification(session, user.getUsername());
-            return "redirect:/verify-email";
+            UsernamePasswordAuthenticationToken authentication =
+                    UsernamePasswordAuthenticationToken.authenticated(
+                            user.getUsername(),
+                            null,
+                            List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())));
+            SecurityContext context = SecurityContextHolder.createEmptyContext();
+            context.setAuthentication(authentication);
+            SecurityContextHolder.setContext(context);
+            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
+            loginSuccessHandler.onAuthenticationSuccess(request, response, authentication);
+            return null;
         } catch (BusinessException e) {
             result.reject("googleSignup", e.getMessage());
             return "google-signup";
-        } catch (IllegalStateException e) {
-            session.removeAttribute(GoogleLoginSuccessHandler.PENDING_GOOGLE_EMAIL);
-            session.removeAttribute(GoogleLoginSuccessHandler.PENDING_GOOGLE_NAME);
-            return "redirect:/login?emailError";
         }
     }
 

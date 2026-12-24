@@ -9,8 +9,10 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
     <link th:href="@{/css/theme.css}" rel="stylesheet">
-    <link th:href="@{/css/shop.css(v=5)}" rel="stylesheet">
-    <link th:href="@{/css/auction.css}" rel="stylesheet">
+    <link th:href="@{/css/shop.css(v=7)}" rel="stylesheet">
+    <link th:href="@{/css/second-hand.css}" rel="stylesheet">
+    <link th:if="${title == 'Checkout'}"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 
 <body>
@@ -24,8 +26,8 @@
             <span>NANG <span class="text-gold">Slingshot Shop</span></span>
         </a>
 
-        <div class="d-flex align-items-center gap-2 order-lg-last">
-            <a th:href="@{/cart}" class="btn btn-sm btn-outline-warning position-relative" title="Shopping cart" aria-label="Shopping cart">
+        <div class="d-flex align-items-center gap-2 order-lg-last shop-nav-utility">
+            <a th:href="@{/cart}" class="btn btn-sm btn-outline-warning position-relative navbar-cart-button" title="Shopping cart" aria-label="Shopping cart">
                 <i class="fa-solid fa-cart-shopping"></i>
                 <span th:if="${cartCount != null and cartCount > 0}"
                       class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
@@ -42,49 +44,57 @@
                 <li class="nav-item"><a class="nav-link" th:classappend="${active == 'home'} ? 'active'" th:href="@{/}">Home</a></li>
                 <li class="nav-item"><a class="nav-link" th:classappend="${active == 'shop'} ? 'active'" th:href="@{/products}">Shop</a></li>
                 <li class="nav-item"><a class="nav-link" th:classappend="${active == 'second-hand'} ? 'active'" th:href="@{/second-hand}">Second-hand</a></li>
-                <li class="nav-item"><a class="nav-link" th:classappend="${active == 'auctions'} ? 'active'" th:href="@{/auctions}">Auctions</a></li>
                 <li class="nav-item"><a class="nav-link" th:classappend="${active == 'contact'} ? 'active'" th:href="@{/contact}">Contact</a></li>
             </ul>
 
             <form class="me-lg-3 mb-2 mb-lg-0" th:action="@{/products}" method="get" role="search">
                 <div class="input-group">
                     <input type="search" name="keyword" class="form-control form-control-dark" placeholder="Search products">
-                    <button class="btn btn-gold" type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    <button class="btn btn-gold navbar-search-button" type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
                 </div>
             </form>
 
-            <div class="d-flex align-items-center gap-2">
+            <div class="shop-nav-account-actions">
                 <th:block th:if="${currentUsername == null}">
-                    <a th:href="@{/login}" class="btn btn-sm btn-gold"><i class="fa-solid fa-right-to-bracket me-1"></i> Login</a>
-                    <a th:href="@{/register}" class="btn btn-sm btn-outline-light">Register</a>
+                    <div class="d-flex align-items-center gap-2">
+                        <a th:href="@{/login}" class="btn btn-sm btn-gold navbar-auth-button"><i class="fa-solid fa-right-to-bracket me-1"></i> Login</a>
+                        <a th:href="@{/register}" class="btn btn-sm btn-outline-light navbar-auth-button">Register</a>
+                    </div>
                 </th:block>
                 <th:block th:if="${currentUsername != null}">
-                    <a th:if="${isCustomer}" th:href="@{/account}"
-                       class="btn btn-sm btn-outline-warning customer-nav-button"
-                       th:classappend="${active == 'account'} ? 'active'">
-                        <i class="fa-solid fa-user-gear me-1"></i> My account
-                    </a>
-                    <a th:if="${isCustomer}" th:href="@{/my-orders}"
-                       class="btn btn-sm btn-outline-warning customer-nav-button"
-                       th:classappend="${active == 'orders'} ? 'active'">
-                        <i class="fa-solid fa-box-open me-1"></i> My orders
-                    </a>
-                    <a th:if="${isCustomer}" th:href="@{/my-bids}"
-                       class="btn btn-sm btn-outline-warning customer-nav-button"
-                       th:classappend="${active == 'bids'} ? 'active'">
-                        <i class="fa-solid fa-gavel me-1"></i> My bids
-                    </a>
-                    <span class="text-secondary d-none d-xl-inline">
-                        <i class="fa-solid fa-circle-user text-gold me-1"></i><span th:text="${currentUsername}">user</span>
-                    </span>
-                    <a th:if="${isStaff}" th:href="@{/admin/dashboard}" class="btn btn-sm btn-outline-warning">
-                        <i class="fa-solid fa-gauge-high me-1"></i> Dashboard
-                    </a>
-                    <form th:action="@{/logout}" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-sm btn-outline-secondary">
-                            <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
-                        </button>
-                    </form>
+                    <div class="d-flex align-items-center gap-2 shop-nav-signed-in">
+                        <div class="dropdown shop-profile-dropdown" th:if="${isCustomer}">
+                            <button class="btn btn-sm btn-outline-warning dropdown-toggle shop-profile-button"
+                                    type="button" id="shopProfileMenu" data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                <i class="fa-solid fa-user me-2" aria-hidden="true"></i>
+                                <span th:text="${currentUsername}">user</span>
+                                <i class="fa-solid fa-chevron-down shop-profile-chevron ms-2" aria-hidden="true"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shop-profile-menu" aria-labelledby="shopProfileMenu">
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/account}"
+                                       th:classappend="${active == 'account'} ? 'active'">
+                                        <i class="fa-solid fa-user-gear me-2" aria-hidden="true"></i> My account
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/my-orders}"
+                                       th:classappend="${active == 'orders'} ? 'active'">
+                                        <i class="fa-solid fa-box-open me-2" aria-hidden="true"></i> My orders
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <a th:if="${isStaff}" th:href="@{/admin/dashboard}" class="btn btn-sm btn-outline-warning navbar-auth-button">
+                            <i class="fa-solid fa-gauge-high me-1"></i> Dashboard
+                        </a>
+                        <form th:action="@{/logout}" method="post" class="d-inline shop-logout-form">
+                            <button type="submit" class="btn btn-sm btn-outline-light shop-logout-button">
+                                <i class="fa-solid fa-right-from-bracket me-1" aria-hidden="true"></i> Logout
+                            </button>
+                        </form>
+                    </div>
                 </th:block>
             </div>
         </div>
@@ -150,7 +160,6 @@
                     <li><a class="footer-link" th:href="@{/}">Home</a></li>
                     <li><a class="footer-link" th:href="@{/products}">Shop</a></li>
                     <li><a class="footer-link" th:href="@{/second-hand}">Second-hand</a></li>
-                    <li><a class="footer-link" th:href="@{/auctions}">Auctions</a></li>
                     <li><a class="footer-link" th:href="@{/cart}">Cart</a></li>
                     <li><a class="footer-link" th:href="@{/contact}">Contact</a></li>
                 </ul>

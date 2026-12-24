@@ -34,13 +34,6 @@
                     </select>
                     <div class="field-error" th:errors="*{categoryId}"></div>
                 </div>
-                <div class="col-12 col-md-6">
-                    <label for="saleMode" class="form-label">Sale mode</label>
-                    <select id="saleMode" th:field="*{saleMode}" class="form-select form-select-dark">
-                        <option th:each="mode : ${saleModes}" th:value="${mode}" th:text="${#strings.replace(mode.name(), '_', ' ')}"></option>
-                    </select>
-                    <div class="field-error" th:errors="*{saleMode}"></div>
-                </div>
                 <div class="col-12 col-md-4">
                     <label for="sellingPrice" class="form-label">Selling price</label>
                     <input id="sellingPrice" th:field="*{sellingPrice}" type="number" min="0" step="0.01" required class="form-control form-control-dark">
@@ -61,7 +54,6 @@
                     <select id="status" th:field="*{status}" class="form-select form-select-dark">
                         <option th:each="option : ${statuses}" th:value="${option}" th:text="${option}"></option>
                     </select>
-                    <div class="form-text text-secondary">Auction listings must stay inactive in the fixed-price shop.</div>
                     <div class="field-error" th:errors="*{status}"></div>
                 </div>
                 <div class="col-12 col-md-6">
@@ -106,7 +98,7 @@
                     <label for="image" class="form-label">Main photo (optional, max 5 MB)</label>
                     <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-dark">
                     <div th:if="${form.currentImageUrl != null}" class="mt-2">
-                        <img th:src="${form.currentImageUrl}" alt="Current product photo" class="admin-auction-thumb">
+                        <img th:src="${form.currentImageUrl}" alt="Current product photo" class="admin-second-hand-thumb">
                     </div>
                 </div>
                 <div class="col-12" th:if="${editMode}">
@@ -123,6 +115,6 @@
 </div>
 <div th:replace="~{fragments/layout :: common}"></div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
-<script th:src="@{/js/auction.js}" defer></script>
+<script th:src="@{/js/second-hand.js}" defer></script>
 </body>
 </html>

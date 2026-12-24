@@ -87,24 +87,6 @@ class StockServiceTest {
     }
 
     @Test
-    void auctionOpeningStockCreatesOneLedgeredUnitWithoutSupplier() {
-        Product product = productWithStock(0, "0.00");
-        when(productRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(product));
-
-        StockResult result = stockService.recordAuctionOpeningStock(1L, "staff");
-
-        assertEquals(1, result.newQuantity());
-        ArgumentCaptor<StockTransaction> transaction = ArgumentCaptor.forClass(StockTransaction.class);
-        verify(stockTransactionRepository).save(transaction.capture());
-        assertEquals(StockMovementType.STOCK_IN, transaction.getValue().getType());
-        assertEquals(1, transaction.getValue().getQuantity());
-        assertEquals(0, transaction.getValue().getPreviousQuantity());
-        assertEquals(1, transaction.getValue().getNewQuantity());
-        assertNull(transaction.getValue().getSupplier());
-        assertEquals("staff", transaction.getValue().getPerformedBy());
-    }
-
-    @Test
     void reductionThatWouldMakeStockNegativeDoesNotWriteAnything() {
         Product product = productWithStock(3, "4.00");
         when(productRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(product));

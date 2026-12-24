@@ -10,7 +10,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
     <link th:href="@{/css/theme.css}" rel="stylesheet">
     <link th:href="@{/css/admin.css}" rel="stylesheet">
-    <link th:href="@{/css/auction.css}" rel="stylesheet">
+    <link th:href="@{/css/second-hand.css}" rel="stylesheet">
 </head>
 
 <body>
@@ -31,10 +31,6 @@
             <i class="fa-solid fa-box-open"></i> Products</a></li>
         <li><a th:href="@{/admin/second-hand-products}" th:classappend="${active == 'second-hand'} ? 'active'">
             <i class="fa-solid fa-recycle"></i> Second-hand</a></li>
-        <li><a th:href="@{/admin/auctions}" th:classappend="${active == 'auctions'} ? 'active'">
-            <i class="fa-solid fa-gavel"></i> Auctions</a></li>
-        <li><a th:href="@{/admin/auction-winners}" th:classappend="${active == 'auction-winners'} ? 'active'">
-            <i class="fa-solid fa-trophy"></i> Auction winners</a></li>
         <li><a th:href="@{/admin/categories}" th:classappend="${active == 'categories'} ? 'active'">
             <i class="fa-solid fa-tags"></i> Categories</a></li>
         <li><a th:href="@{/admin/inventory}" th:classappend="${active == 'inventory'} ? 'active'">

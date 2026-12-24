@@ -115,9 +115,11 @@ public class AccountService {
             if (!existingUser.isEnabled()) {
                 throw new BusinessException("This account is disabled");
             }
-            existingUser.setEmail(normalizedEmail);
-            existingUser.setEmailVerified(true);
-            return userRepository.save(existingUser);
+            if (!Boolean.TRUE.equals(existingUser.getEmailVerified())) {
+                throw new BusinessException(
+                        "An account already uses this email. Sign in with its username and password.");
+            }
+            return existingUser;
         }
         Customer customer = customerRepository.findByEmailIgnoreCase(normalizedEmail).orElse(null);
         if (customer == null) {

@@ -80,7 +80,8 @@ public class CustomerOrderService {
         Customer customer = currentCustomer(username);
 
         Order order = orderService.createOrder(customer, lines, shippingFee, form.getPaymentMethod(),
-                form.getShippingAddress(), form.getContactPhone(), form.getNote(), username);
+                form.getShippingAddress(), form.getContactPhone(), form.getNote(),
+                form.getLatitude(), form.getLongitude(), username);
 
         // Remember the address for next time when the profile has none
         if (customer.getAddress() == null || customer.getAddress().isBlank()) {

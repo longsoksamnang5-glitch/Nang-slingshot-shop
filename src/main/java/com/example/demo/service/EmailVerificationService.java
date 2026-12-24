@@ -56,45 +56,16 @@ public class EmailVerificationService {
 
     @Transactional
     public void sendCodeForEmail(String email, EmailAuthPurpose purpose) {
+        requirePasswordResetPurpose(purpose);
         ApplicationUser user = findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Account not found"));
-        sendCode(user, purpose);
-    }
-
-    @Transactional
-    public void sendCodeForUsername(String username, EmailAuthPurpose purpose) {
-        ApplicationUser user = userRepository.findByUsernameIgnoreCase(username)
-                .orElseThrow(() -> new IllegalArgumentException("Account not found"));
-        sendCode(user, purpose);
-    }
-
-    @Transactional(readOnly = true)
-    public TokenStatus getStatus(String username, EmailAuthPurpose purpose) {
-        return userRepository.findByUsernameIgnoreCase(username)
-                .flatMap(user -> tokenRepository.findByUserIdAndPurpose(user.getId(), purpose))
-                .map(token -> new TokenStatus(
-                        token.getExpiresAt(),
-                        token.getLastSentAt().plus(resendDelay),
-                        token.getAttemptCount(),
-                        token.getExpiresAt().isAfter(Instant.now())
-                                && token.getAttemptCount() < MAX_ATTEMPTS))
-                .orElseGet(() -> new TokenStatus(null, Instant.EPOCH, 0, false));
-    }
-
-    @Transactional
-    public Optional<ApplicationUser> verifyCode(String username, String code, EmailAuthPurpose purpose) {
-        ApplicationUser user = userRepository.findByUsernameIgnoreCase(username).orElse(null);
-        return verifyCode(user, code, purpose);
+        sendCode(user);
     }
 
     @Transactional
     public Optional<ApplicationUser> verifyCodeByEmail(String email, String code, EmailAuthPurpose purpose) {
-        return verifyCode(findByEmail(email).orElse(null), code, purpose);
-    }
-
-    private Optional<ApplicationUser> verifyCode(ApplicationUser user,
-                                                  String code,
-                                                  EmailAuthPurpose purpose) {
+        requirePasswordResetPurpose(purpose);
+        ApplicationUser user = findByEmail(email).orElse(null);
         if (user == null) {
             return Optional.empty();
         }
@@ -117,23 +88,11 @@ public class EmailVerificationService {
         }
 
         tokenRepository.delete(token);
-        if (purpose == EmailAuthPurpose.REGISTRATION || purpose == EmailAuthPurpose.EMAIL_CHANGE) {
-            user.setEmailVerified(true);
-            userRepository.save(user);
-        }
         return Optional.of(user);
     }
 
-    private void sendCode(ApplicationUser user, EmailAuthPurpose purpose) {
-        boolean verifiesNewEmail = purpose == EmailAuthPurpose.REGISTRATION
-                || purpose == EmailAuthPurpose.EMAIL_CHANGE;
-        if (verifiesNewEmail && user.isEmailVerified()) {
-            throw new IllegalStateException("This email is already verified");
-        }
-        if (!verifiesNewEmail && !user.isEmailVerified()) {
-            throw new IllegalStateException("Verify this email before continuing");
-        }
-
+    private void sendCode(ApplicationUser user) {
+        EmailAuthPurpose purpose = EmailAuthPurpose.PASSWORD_RESET;
         Instant now = Instant.now();
         EmailAuthToken existing = tokenRepository.findByUserIdAndPurpose(user.getId(), purpose).orElse(null);
         if (existing != null && existing.getLastSentAt().plus(resendDelay).isAfter(now)) {
@@ -160,33 +119,33 @@ public class EmailVerificationService {
         token.setAttemptCount(0);
         tokenRepository.save(token);
 
-        sendEmail(email, code, purpose);
+        sendEmail(email, code);
     }
 
-    private void sendEmail(String email, String code, EmailAuthPurpose purpose) {
-        String subject = switch (purpose) {
-            case REGISTRATION -> "Verify your NANG Slingshot Shop account";
-            case EMAIL_CHANGE -> "Verify your updated email address";
-            case LOGIN -> "Your NANG Slingshot Shop sign-in code";
-            case PASSWORD_RESET -> "Your NANG Slingshot Shop password reset code";
-        };
+    private static void requirePasswordResetPurpose(EmailAuthPurpose purpose) {
+        if (purpose != EmailAuthPurpose.PASSWORD_RESET) {
+            throw new IllegalArgumentException("Email codes are only available for password reset");
+        }
+    }
+
+    private void sendEmail(String email, String code) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setFrom(fromAddress);
             helper.setTo(email);
-            helper.setSubject(subject);
+            helper.setSubject("Your NANG Slingshot Shop password reset code");
             helper.setText("""
-                    Your verification code is: %s
+                    Your password reset code is: %s
 
                     This code expires in 5 minutes. If you did not request it, ignore this email.
                     """.formatted(code), false);
             mailSender.send(message);
         } catch (MessagingException | MailException ex) {
-            logger.warn("Email verification mail send failed ({}): {}",
+            logger.warn("Password reset email send failed ({}): {}",
                     ex.getClass().getName(), ex.getMessage());
             throw new IllegalStateException(
-                    "Could not send the verification email. Check SMTP settings and try again.", ex
+                    "Could not send the password reset email. Check SMTP settings and try again.", ex
             );
         }
     }
@@ -207,7 +166,4 @@ public class EmailVerificationService {
         return user.getCustomer() == null ? null : user.getCustomer().getEmail();
     }
 
-    public record TokenStatus(Instant expiresAt, Instant resendAvailableAt,
-                              int attempts, boolean active) {
-    }
 }

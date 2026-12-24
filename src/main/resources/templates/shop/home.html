@@ -5,7 +5,7 @@
 
 <div th:replace="~{fragments/shop-layout :: navbar('home')}"></div>
 
-<main>
+<main class="shop-home-page">
     <section class="cover">
         <picture class="cover-media">
             <source media="(max-width: 575.98px)" th:srcset="${coverMobileUrl}">
@@ -86,20 +86,20 @@
         </div>
         <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
             <article class="col" th:each="product : ${featuredSecondHandProducts}">
-                <a class="auction-card h-100" th:href="@{/second-hand/{id}(id=${product.productId})}">
-                    <div class="auction-card-image">
+                <a class="second-hand-card h-100" th:href="@{/second-hand/{id}(id=${product.productId})}">
+                    <div class="second-hand-card-image">
                         <img th:if="${product.imageUrl != null}" th:src="${product.imageUrl}"
                              th:alt="${product.name}" loading="lazy">
-                        <div th:unless="${product.imageUrl != null}" class="auction-image-placeholder">
+                        <div th:unless="${product.imageUrl != null}" class="second-hand-image-placeholder">
                             <i class="fa-solid fa-recycle" aria-hidden="true"></i>
                         </div>
-                        <span class="badge auction-grade"
+                        <span class="badge condition-grade-badge"
                               th:text="${#strings.replace(product.conditionGrade.name(), '_', ' ')}">GOOD</span>
                     </div>
-                    <div class="auction-card-body">
-                        <span class="auction-category" th:text="${product.categoryName}">Category</span>
+                    <div class="second-hand-card-body">
+                        <span class="second-hand-category" th:text="${product.categoryName}">Category</span>
                         <h3 class="h6 mt-1 mb-2" th:text="${product.name}">Product</h3>
-                        <strong class="auction-price">$<span th:text="${#numbers.formatDecimal(product.sellingPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
+                        <strong class="second-hand-price">$<span th:text="${#numbers.formatDecimal(product.sellingPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong>
                         <span class="small text-secondary d-block mt-1">One available</span>
                     </div>
                 </a>

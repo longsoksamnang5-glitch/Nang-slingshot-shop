@@ -51,19 +51,6 @@ public class StockService {
     // ------------------------------------------------------------ Stock In
 
     @Transactional
-    public StockResult recordAuctionOpeningStock(Long productId, String username) {
-        Product product = lockProduct(productId);
-        if (product.getStockQuantity() != 0) {
-            throw new BusinessException("Auction opening stock can only be recorded for a new item");
-        }
-        StockResult result = applyChange(product, StockMovementType.STOCK_IN, 1,
-                null, null, null, "Opening stock for auction item", LocalDate.now(), username);
-        auditService.log(username, "STOCK_IN", "Product", product.getId(),
-                product.getName() + " +1 opening stock for auction");
-        return result;
-    }
-
-    @Transactional
     public StockResult stockIn(StockInForm form, String username) {
         if (form.getQuantity() == null || form.getQuantity() <= 0) {
             throw new BusinessException("Quantity must be at least 1");

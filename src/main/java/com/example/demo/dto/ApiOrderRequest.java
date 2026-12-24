@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public class ApiOrderRequest {
@@ -23,6 +24,14 @@ public class ApiOrderRequest {
     @Size(max = 500, message = "Note must be at most 500 characters")
     private String note;
 
+    @jakarta.validation.constraints.DecimalMin(value = "-90.0", message = "Latitude must be valid")
+    @jakarta.validation.constraints.DecimalMax(value = "90.0", message = "Latitude must be valid")
+    private BigDecimal latitude;
+
+    @jakarta.validation.constraints.DecimalMin(value = "-180.0", message = "Longitude must be valid")
+    @jakarta.validation.constraints.DecimalMax(value = "180.0", message = "Longitude must be valid")
+    private BigDecimal longitude;
+
     private Long customerId;
 
     public List<ApiOrderItemRequest> getItems() { return items; }
@@ -35,6 +44,10 @@ public class ApiOrderRequest {
     public void setContactPhone(String contactPhone) { this.contactPhone = contactPhone; }
     public String getNote() { return note; }
     public void setNote(String note) { this.note = note; }
+    public BigDecimal getLatitude() { return latitude; }
+    public void setLatitude(BigDecimal latitude) { this.latitude = latitude; }
+    public BigDecimal getLongitude() { return longitude; }
+    public void setLongitude(BigDecimal longitude) { this.longitude = longitude; }
     public Long getCustomerId() { return customerId; }
     public void setCustomerId(Long customerId) { this.customerId = customerId; }
 }

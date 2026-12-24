@@ -8,7 +8,7 @@ School final project: an e-commerce application with a Spring MVC/Thymeleaf web 
 
 | Module | Current functionality |
 |---|---|
-| Authentication | Gmail verification-code login, password login, customer registration, optional Google sign-in, role-based access (`ADMIN`, `STAFF`, `CUSTOMER`), customer profile and password changes |
+| Authentication | Username/password login, direct customer registration, optional Google sign-in, role-based access (`ADMIN`, `STAFF`, `CUSTOMER`), customer profile and password changes |
 | Dashboard | Admin/staff dashboard and summary figures |
 | Category | Category list/create/edit/delete; deletion is blocked while products reference a category |
 | Product | Public active-product shop, search/details, admin product management, image uploads |
@@ -70,9 +70,8 @@ These are configured in `src/main/resources/application.properties` and seeded o
 | `/products` | Product catalogue and search | Public |
 | `/products/{id}` | Product details | Public; active products only |
 | `/contact`, `/about` | Shop information | Public |
-| `/register`, `/login` | Customer registration and login | Public |
+| `/register`, `/login` | Customer registration and username/password login | Public |
 | `/google-signup` | Complete a new Google account with a phone number | Public; session-bound OAuth flow |
-| `/verify-email` | Registration/login/email-change verification code | Public; session-bound flow |
 | `/forgot-password`, `/reset-password` | Request and apply password-reset code | Public |
 | `/cart` | Web shopping cart | Public visitor cart or logged-in customer cart |
 | `/checkout` | Place an order | Customer |
@@ -105,9 +104,7 @@ Base URL: `http://localhost:8080`. API login uses the HTTP session cookie; keep 
 
 | Method | URL | Caller | Example request | Example success response |
 |---|---|---|---|---|
-| POST | `/api/auth/register` | Public | `{"fullName":"Sam User","username":"sam1","email":"sam@example.com","phone":"012345678","address":"Phnom Penh","password":"Password1","confirmPassword":"Password1"}` | `201` with account JSON; account stays unverified |
-| POST | `/api/auth/verify-email` | Public | `{"email":"sam@example.com","code":"123456"}` | `204`; verifies the account |
-| POST | `/api/auth/resend-verification` | Public | `{"email":"sam@example.com"}` | `204`; sends another code after the resend cooldown |
+| POST | `/api/auth/register` | Public | `{"fullName":"Sam User","username":"sam1","email":"sam@example.com","phone":"012345678","address":"Phnom Penh","password":"Password1","confirmPassword":"Password1"}` | `201` with account JSON; email remains unverified and login is allowed |
 | POST | `/api/auth/login` | Public | `{"username":"customer1","password":"Customer@123"}` | `200 {"id":3,"username":"customer1","fullName":"Demo Customer","role":"CUSTOMER"}`; session cookie set |
 | POST | `/api/auth/logout` | Public/session cookie | No body | `204` |
 
@@ -198,11 +195,13 @@ Import:
 
 Select **NANG Slingshot Local**, set `baseUrl` if needed, and keep Postman's cookie jar enabled. Run requests in order; IDs are saved into collection variables. The supplied collection includes requests and status assertions, but its sample flow may need a real category and stocked product first. Product inventory is managed via the web inventory screens.
 
-## Email sign-in and verification
+## Registration, sign-in and password recovery
 
-The login page offers Gmail code sign-in and keeps the existing username/password flow as a fallback. Any valid Gmail address can request a code; a first-time customer account is created after the code is verified. Login codes are six digits, stored as BCrypt hashes, expire after 5 minutes, are single-use, allow at most five guesses, and can be requested once per 60 seconds per address. The send endpoint is also limited to 10 requests per IP per minute. Send responses do not disclose whether an address has an account.
+Registration and login use the existing username/password flow without an email-verification step. New password accounts keep `emailVerified=false`; this flag does not prevent sign-in. Failed login attempts are limited to five per 15 minutes for each IP/username pair, and registration requests are limited to 10 per IP per minute in each application instance.
 
-Email verification uses Brevo SMTP. Set `BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY`, and `MAIL_FROM` in the environment. The application connects to `smtp-relay.brevo.com` on port 587 with authentication and STARTTLS. Do not commit these values.
+Forgot-password recovery still sends a six-digit code by email. Codes are stored as BCrypt hashes, expire after 5 minutes, are single-use, allow at most five guesses, and can be requested once per 60 seconds per account. Password reset works for accounts whose email is not verified and does not change their `emailVerified` flag.
+
+Password-reset email uses Brevo SMTP. Set `BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY`, and `MAIL_FROM` in the environment. The application connects to `smtp-relay.brevo.com` on port 587 with authentication and STARTTLS. If port 587 is blocked, set `SPRING_MAIL_PORT=2525`. Do not commit these values.
 
 ### Google sign-in
 
@@ -224,7 +223,7 @@ $env:BREVO_SMTP_KEY="your-brevo-smtp-key"
 $env:MAIL_FROM="verified-sender@example.com"
 ```
 
-Google must return a verified email address. Existing accounts are matched by email; a first-time Google user is asked for a phone number, then receives an email sign-in code before being signed in. The app creates a `CUSTOMER` account for first-time users and never grants administrative roles through Google registration.
+Google must return a verified email address. An existing password account whose email is not verified cannot be linked automatically; sign in with its username and password instead. A first-time Google user is asked for a phone number and is signed in after account creation. The app creates a `CUSTOMER` account for first-time users and never grants administrative roles through Google registration.
 
 ### Railway environment
 
@@ -233,18 +232,19 @@ In the Railway app service's **Variables** settings, add:
 - `BREVO_SMTP_LOGIN`: the SMTP login provided by Brevo.
 - `BREVO_SMTP_KEY`: the SMTP key provided by Brevo.
 - `MAIL_FROM`: the verified sender address used for outgoing email.
+- `SPRING_MAIL_PORT`: optional SMTP port override (`587` by default; use `2525` if port 587 is blocked).
 - `ADMIN_PASSWORD`, `STAFF_PASSWORD`, and `CUSTOMER_PASSWORD`: optional passwords for first-run bootstrap accounts. Accounts are not created if the corresponding variable is unset.
 - `GOOGLE_OAUTH_ENABLED`: `true` to show and enable Google sign-in.
 - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: the Web application OAuth credentials.
 - `SESSION_COOKIE_SECURE`: `true` when the site is served over HTTPS.
 - `REMEMBER_ME_KEY`: an optional long random value to retain remember-me cookies across restarts.
-- `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`: the Railway MySQL-compatible connection values. The JDBC URL must begin with `jdbc:mysql://`.
+- `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`: the MariaDB connection values. The JDBC URL must begin with `jdbc:mariadb://`.
 
 Railway supplies `PORT`; the application uses it automatically. After the Railway public domain is active, add its exact HTTPS callback URI to the Google OAuth client's authorized redirect URIs. Set the Google consent screen to an appropriate publishing state and add any required test users. Configure account email values for seeded Admin/Staff/Customer accounts if those accounts need code sign-in; use Gmail addresses. Never put app passwords or OAuth secrets in source control.
 
 ## Tests
 
-Run all tests with MySQL available and configured:
+Run the test suite with Docker available. The MariaDB integration tests use a disposable Testcontainers database; they are skipped when Docker is unavailable:
 
 ```powershell
 .\mvnw.cmd test
@@ -256,7 +256,7 @@ Run a focused test class:
 .\mvnw.cmd "-Dtest=CustomerServiceTest" test
 ```
 
-Tests are under `src/test/java`. Existing unit tests cover account, cart, customer, product, inventory, order-adjacent web flows, security and other services. Full test startup uses the configured datasource, so start XAMPP MySQL before running the suite.
+Tests are under `src/test/java`. Unit tests cover account, cart, customer, product, inventory, order-adjacent web flows, security and other services. The MariaDB integration tests verify the real database locking behavior and do not use the configured application datasource.
 
 ## Known implementation gaps
 

@@ -32,6 +32,23 @@ body {
     color: var(--bg-primary);
 }
 
+.btn-gold:focus-visible,
+.btn-gold:active,
+.btn-gold.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--bg-primary);
+    box-shadow: 0 0 0 0.2rem rgba(212, 160, 23, 0.35);
+}
+
+.btn-gold:disabled,
+.btn-gold.disabled {
+    background: #777b89;
+    border-color: #777b89;
+    color: #f4f4f5;
+    opacity: 0.65;
+}
+
 .form-control-dark,
 .input-group-text.input-dark {
     background: var(--bg-primary);

@@ -1,12 +1,11 @@
 package com.example.demo.Controller;
 
 import com.example.demo.Repository.CategoryRepository;
-import com.example.demo.dto.AuctionApiDtos;
+import com.example.demo.dto.SecondHandProductDtos;
 import com.example.demo.dto.SecondHandProductForm;
 import com.example.demo.dto.SecondHandProductRequest;
 import com.example.demo.enums.ConditionGrade;
 import com.example.demo.enums.ProductStatus;
-import com.example.demo.enums.SaleMode;
 import com.example.demo.exception.BusinessException;
 import com.example.demo.service.SecondHandProductService;
 import jakarta.validation.Valid;
@@ -54,7 +53,7 @@ public class AdminSecondHandPageController {
     public String list(@RequestParam(required = false) String keyword,
                        @RequestParam(required = false) ConditionGrade grade,
                        @RequestParam(defaultValue = "0") int page, Model model) {
-        Page<AuctionApiDtos.SecondHandProduct> products =
+        Page<SecondHandProductDtos.SecondHandProduct> products =
                 productService.search(keyword, grade, page, PAGE_SIZE);
         model.addAttribute("products", products);
         model.addAttribute("keyword", keyword);
@@ -76,7 +75,7 @@ public class AdminSecondHandPageController {
                          Principal principal, Model model, RedirectAttributes redirectAttributes) {
         if (!result.hasErrors()) {
             try {
-                AuctionApiDtos.SecondHandProduct product =
+                SecondHandProductDtos.SecondHandProduct product =
                         productService.create(toRequest(form), image, principal.getName());
                 redirectAttributes.addFlashAttribute("successMessage",
                         "Second-hand product created. Add its stock through Stock In.");
@@ -112,7 +111,7 @@ public class AdminSecondHandPageController {
                 redirectAttributes.addFlashAttribute("successMessage", "Second-hand listing updated.");
                 return "redirect:/admin/second-hand-products/" + productId + "/edit";
             }
-            AuctionApiDtos.SecondHandProductAdmin current = productService.getAdmin(productId);
+            SecondHandProductDtos.SecondHandProductAdmin current = productService.getAdmin(productId);
             form.setCurrentImageUrl(current.product().imageUrl());
             form.setCurrentStock(current.product().stockQuantity());
         } catch (BusinessException e) {
@@ -126,7 +125,6 @@ public class AdminSecondHandPageController {
         model.addAttribute("form", form);
         model.addAttribute("categories", categoryRepository.findAll(Sort.by("name")));
         model.addAttribute("grades", ConditionGrade.values());
-        model.addAttribute("saleModes", SaleMode.values());
         model.addAttribute("statuses", ProductStatus.values());
         model.addAttribute("editMode", editMode);
         model.addAttribute("pageTitle", editMode ? "Edit second-hand product" : "Add second-hand product");
@@ -139,12 +137,11 @@ public class AdminSecondHandPageController {
                         form.getDescription(), form.getSellingPrice(), form.getCostPrice(),
                         form.getMinStockAlert(), form.getStatus()),
                 form.getConditionGrade(), form.getConditionNotes(), form.getKnownDefects(),
-                form.getIncludedItems(), form.getYearBought(), form.getOriginalPrice(),
-                form.getSaleMode());
+                form.getIncludedItems(), form.getYearBought(), form.getOriginalPrice());
     }
 
-    private static SecondHandProductForm toForm(AuctionApiDtos.SecondHandProductAdmin adminProduct) {
-        AuctionApiDtos.SecondHandProduct product = adminProduct.product();
+    private static SecondHandProductForm toForm(SecondHandProductDtos.SecondHandProductAdmin adminProduct) {
+        SecondHandProductDtos.SecondHandProduct product = adminProduct.product();
         SecondHandProductForm form = new SecondHandProductForm();
         form.setName(product.name());
         form.setSku(product.sku());
@@ -160,7 +157,6 @@ public class AdminSecondHandPageController {
         form.setIncludedItems(product.includedItems());
         form.setYearBought(product.yearBought());
         form.setOriginalPrice(product.originalPrice());
-        form.setSaleMode(product.saleMode());
         form.setCurrentImageUrl(product.imageUrl());
         form.setCurrentStock(product.stockQuantity());
         return form;

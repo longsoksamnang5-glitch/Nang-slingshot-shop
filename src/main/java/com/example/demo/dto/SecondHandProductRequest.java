@@ -2,7 +2,6 @@ package com.example.demo.dto;
 
 import com.example.demo.enums.ConditionGrade;
 import com.example.demo.enums.ProductStatus;
-import com.example.demo.enums.SaleMode;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -29,9 +28,7 @@ public record SecondHandProductRequest(
         Integer yearBought,
         @DecimalMin(value = "0.00", message = "Original price cannot be negative")
         @Digits(integer = 10, fraction = 2, message = "Use at most 2 decimal places")
-        BigDecimal originalPrice,
-        @NotNull(message = "Sale mode is required")
-        SaleMode saleMode
+        BigDecimal originalPrice
 ) {
     public record Product(
             @NotBlank(message = "Product name is required")

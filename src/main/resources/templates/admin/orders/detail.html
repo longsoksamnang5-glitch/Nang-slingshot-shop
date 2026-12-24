@@ -121,6 +121,11 @@
                         <span th:if="${order.contactPhone}" th:text="${order.contactPhone}">Phone</span>
                         <span th:unless="${order.contactPhone}" class="text-secondary">-</span></div>
                     <div th:if="${order.note}"><span class="text-secondary">Note:</span> <span th:text="${order.note}">Note</span></div>
+                    <a th:if="${order.shippingLatitude != null and order.shippingLongitude != null}"
+                       th:href="'https://www.google.com/maps?q=' + ${order.shippingLatitude} + ',' + ${order.shippingLongitude}"
+                       target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary mt-2">
+                        <i class="fa-solid fa-location-dot me-1"></i> Open in Google Maps
+                    </a>
                 </div>
 
                 <div class="card-dark p-4">

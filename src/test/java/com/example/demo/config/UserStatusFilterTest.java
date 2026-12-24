@@ -55,7 +55,7 @@ class UserStatusFilterTest {
     }
 
     @Test
-    void unverifiedUserIsLoggedOutWithoutDiscardingThePendingVerificationSession() throws Exception {
+    void unverifiedUserRemainsAuthenticated() throws Exception {
         ApplicationUserRepository repository = mock(ApplicationUserRepository.class);
         ApplicationUser user = new ApplicationUser();
         user.setUsername("new-user");
@@ -67,7 +67,6 @@ class UserStatusFilterTest {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setRequestURI("/account");
         MockHttpSession session = new MockHttpSession();
-        session.setAttribute("pending-verification", "new-user");
         request.setSession(session);
         MockHttpServletResponse response = new MockHttpServletResponse();
         SecurityContextHolder.getContext().setAuthentication(
@@ -77,7 +76,6 @@ class UserStatusFilterTest {
         new UserStatusFilter(repository).doFilter(request, response, new MockFilterChain());
 
         assertFalse(session.isInvalid());
-        assertEquals("new-user", session.getAttribute("pending-verification"));
-        assertNull(SecurityContextHolder.getContext().getAuthentication());
+        assertEquals("new-user", SecurityContextHolder.getContext().getAuthentication().getName());
     }
 }

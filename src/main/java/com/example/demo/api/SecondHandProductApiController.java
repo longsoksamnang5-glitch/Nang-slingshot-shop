@@ -1,6 +1,6 @@
 package com.example.demo.api;
 
-import com.example.demo.dto.AuctionApiDtos;
+import com.example.demo.dto.SecondHandProductDtos;
 import com.example.demo.dto.SecondHandProductRequest;
 import com.example.demo.service.SecondHandProductService;
 import jakarta.validation.Valid;
@@ -29,23 +29,23 @@ public class SecondHandProductApiController {
     }
 
     @GetMapping("/{productId}")
-    public AuctionApiDtos.SecondHandProduct get(@PathVariable Long productId) {
+    public SecondHandProductDtos.SecondHandProduct get(@PathVariable Long productId) {
         return secondHandProductService.get(productId);
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<AuctionApiDtos.SecondHandProduct> create(
+    public ResponseEntity<SecondHandProductDtos.SecondHandProduct> create(
             @Valid @RequestPart("product") SecondHandProductRequest request,
             @RequestPart(value = "image", required = false) MultipartFile image,
             Principal principal) {
-        AuctionApiDtos.SecondHandProduct created =
+        SecondHandProductDtos.SecondHandProduct created =
                 secondHandProductService.create(request, image, principal.getName());
         return ResponseEntity.created(URI.create(
                 "/api/admin/second-hand-products/" + created.productId())).body(created);
     }
 
     @PutMapping(value = "/{productId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public AuctionApiDtos.SecondHandProduct update(
+    public SecondHandProductDtos.SecondHandProduct update(
             @PathVariable Long productId,
             @Valid @RequestPart("product") SecondHandProductRequest request,
             @RequestPart(value = "image", required = false) MultipartFile image,

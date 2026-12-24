@@ -20,6 +20,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.WebUtils;
 
 import java.security.Principal;
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -64,6 +65,16 @@ public class CheckoutController {
     @PostMapping
     public String placeOrder(@Valid @ModelAttribute("form") CheckoutForm form, BindingResult result,
                              HttpSession session, Principal principal, Model model, RedirectAttributes ra) {
+        if ((form.getLatitude() == null) != (form.getLongitude() == null)) {
+            result.reject("coordinates", "Latitude and longitude must be provided together");
+        }
+        if (form.getLatitude() != null && (
+                form.getLatitude().compareTo(new BigDecimal("-90")) < 0
+                        || form.getLatitude().compareTo(new BigDecimal("90")) > 0
+                        || form.getLongitude().compareTo(new BigDecimal("-180")) < 0
+                        || form.getLongitude().compareTo(new BigDecimal("180")) > 0)) {
+            result.reject("coordinates", "The selected location is outside the valid range");
+        }
         // One order at a time per visitor, so a double click cannot create two orders
         synchronized (WebUtils.getSessionMutex(session)) {
             CartView cart = cartService.view(session, principal);

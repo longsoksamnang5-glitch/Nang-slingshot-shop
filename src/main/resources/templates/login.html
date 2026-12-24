@@ -31,19 +31,10 @@
             You have been signed out.
         </div>
         <div class="alert alert-success py-2" th:if="${registered}">
-            Your email was verified and your account was created.
-        </div>
-        <div class="alert alert-success py-2" th:if="${emailVerified}">
-            Your updated email address was verified. Sign in again to continue.
-        </div>
-        <div class="alert alert-warning py-2" th:if="${emailRequired}">
-            This account has no email address configured. Contact the administrator.
-        </div>
-        <div class="alert alert-warning py-2" th:if="${emailError}">
-            Email verification is temporarily unavailable. Please try again later.
+            Your account was created. Sign in with your username and password.
         </div>
         <div class="alert alert-danger py-2" th:if="${googleError}">
-            Google sign-in could not be completed. Please try again or use another sign-in method.
+            Google sign-in could not be completed. If you already have an account, use its username and password.
         </div>
         <div class="alert alert-success py-2" th:if="${passwordReset}">
             Your password was reset. Sign in with your new password.
@@ -98,76 +89,9 @@
             Google verifies your account before signing you in.
         </div>
 
-        <details class="auth-code-details mt-3">
-            <summary>Sign in with an email code instead</summary>
-            <section class="auth-otp-flow pt-3" aria-labelledby="emailCodeHeading">
-                <h2 id="emailCodeHeading" class="h6 mb-3">Sign in with a Gmail code</h2>
-                <div id="otpFeedback" class="alert py-2 d-none" role="alert" aria-live="polite"></div>
-
-                <div id="otpEmailStep">
-                    <p class="small">
-                        Step 1: Enter your Gmail address and we'll send you a 6-digit code.
-                        If you don't see it, check your Spam folder.
-                    </p>
-                    <form th:action="@{/auth/send-code}" method="post" id="otpSendForm" data-otp-form>
-                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                        <input type="hidden" name="continue" th:value="${continuePath}">
-                        <label for="otpEmail" class="form-label">Gmail address</label>
-                        <div class="auth-email-input mb-3">
-                            <i class="fa-solid fa-envelope text-gold" aria-hidden="true"></i>
-                            <input type="email" id="otpEmail" name="email" class="form-control"
-                                   placeholder="you@gmail.com" autocomplete="email" maxlength="254" required>
-                        </div>
-                        <button type="submit" class="btn auth-submit w-100">
-                            <span class="auth-submit-label"><i class="fa-solid fa-paper-plane me-1"></i> Send code</span>
-                            <span class="auth-submit-loading d-none">
-                                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Sending...
-                            </span>
-                        </button>
-                    </form>
-                </div>
-
-                <div id="otpCodeStep" class="d-none">
-                    <p class="small">
-                        Step 2: If a code was sent to <strong id="otpEmailLabel"></strong>, enter it below.
-                    </p>
-                    <form th:action="@{/auth/verify-code}" method="post" id="otpVerifyForm" data-otp-form>
-                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                        <input type="hidden" name="email" id="otpVerifyEmail">
-                        <input type="hidden" name="continue" th:value="${continuePath}">
-                        <label for="otpCode" class="form-label">Verification code</label>
-                        <input type="text" id="otpCode" name="code"
-                               class="form-control auth-code text-center mb-3"
-                               inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}"
-                               minlength="6" maxlength="6" aria-describedby="otpCodeHelp" required>
-                        <div id="otpCodeHelp" class="form-text mb-3">The code expires after 5 minutes.</div>
-                        <button type="submit" class="btn auth-submit w-100">
-                            <span class="auth-submit-label"><i class="fa-solid fa-right-to-bracket me-1"></i> Verify and sign in</span>
-                            <span class="auth-submit-loading d-none">
-                                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Verifying...
-                            </span>
-                        </button>
-                    </form>
-                    <form th:action="@{/auth/send-code}" method="post" id="otpResendForm"
-                          data-otp-form class="mt-3">
-                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                        <input type="hidden" name="email" id="otpResendEmail">
-                        <input type="hidden" name="continue" th:value="${continuePath}">
-                        <button type="submit" id="resendCodeButton" class="btn btn-link p-0" disabled>
-                            Resend code
-                        </button>
-                        <span id="resendCountdown" class="small ms-2" aria-live="polite"></span>
-                    </form>
-                    <button type="button" id="changeOtpEmail" class="btn btn-link p-0 mt-2">
-                        Use a different Gmail address
-                    </button>
-                </div>
-            </section>
-        </details>
-
         <div class="text-center mt-4 small">
             <span>Don't have an account?</span>
-            <a th:href="@{/register(continue=${continuePath})}" class="auth-create-link">Create one</a>
+            <a th:href="@{/register}" class="auth-create-link">Create one</a>
             <div class="mt-2"><a th:href="@{/}" class="auth-back-link">
                 <i class="fa-solid fa-arrow-left me-1"></i>Back to the shop</a></div>
         </div>

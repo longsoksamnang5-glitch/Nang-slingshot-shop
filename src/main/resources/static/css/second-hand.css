@@ -1,0 +1,284 @@
+.second-hand-card {
+    display: block;
+    overflow: hidden;
+    color: #fff;
+    text-decoration: none;
+    background: #171A29;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: .85rem;
+    transition: transform .18s ease, border-color .18s ease;
+}
+
+.second-hand-card:hover {
+    color: #fff;
+    border-color: #D4A017;
+    transform: translateY(-2px);
+}
+
+.second-hand-card-image,
+.second-hand-detail-image {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #171A29, #34303a 58%, #6b531b);
+}
+
+.second-hand-card-image {
+    aspect-ratio: 4 / 3;
+}
+
+.second-hand-card-image img,
+.second-hand-detail-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.second-hand-detail-image {
+    height: clamp(260px, 55vw, 520px);
+    border-radius: .9rem;
+}
+
+.second-hand-detail-image img {
+    position: absolute;
+    inset: 0;
+}
+
+.second-hand-thumbnails {
+    display: flex;
+    gap: .55rem;
+    overflow-x: auto;
+    margin-top: .65rem;
+    padding-bottom: .25rem;
+}
+
+.second-hand-thumbnail {
+    flex: 0 0 68px;
+    width: 68px;
+    height: 58px;
+    padding: 2px;
+    overflow: hidden;
+    background: #171A29;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: .45rem;
+}
+
+.second-hand-thumbnail.active,
+.second-hand-thumbnail:focus-visible {
+    border-color: #D4A017;
+    outline: 1px solid #D4A017;
+}
+
+.second-hand-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: .25rem;
+}
+
+.second-hand-image-placeholder {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    min-height: 180px;
+    place-items: center;
+    color: rgba(212, 160, 23, .75);
+    font-size: 3rem;
+}
+
+.condition-grade-badge {
+    color: #17120a;
+    background: #D4A017;
+}
+
+.second-hand-card-image .condition-grade-badge {
+    position: absolute;
+    top: .75rem;
+    left: .75rem;
+    z-index: 1;
+}
+
+.second-hand-card-body {
+    padding: 1rem;
+}
+
+.second-hand-category {
+    color: #a6aabb;
+    font-size: .8rem;
+}
+
+.second-hand-price {
+    color: #D4A017;
+    font-size: 1.45rem;
+    font-weight: 750;
+}
+
+.second-hand-condition-note {
+    color: #e6e7eb;
+    background: rgba(212, 160, 23, .09);
+    border-color: rgba(212, 160, 23, .3);
+}
+
+.second-hand-admin-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #f4f4f6;
+    --bs-table-hover-bg: rgba(255, 255, 255, .05);
+    --bs-table-hover-color: #fff;
+    vertical-align: middle;
+}
+
+.admin-second-hand-thumb {
+    width: 52px;
+    height: 46px;
+    flex: 0 0 auto;
+    object-fit: cover;
+    border-radius: .35rem;
+    background: #25283a;
+}
+
+.min-w-180 {
+    min-width: 180px;
+}
+
+.field-error {
+    color: #ff8d97;
+    font-size: .875rem;
+    margin-top: .25rem;
+}
+
+@media (max-width: 575.98px) {
+    .second-hand-card-body {
+        padding: .85rem;
+    }
+}
+
+.second-hand-list-page {
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+}
+
+.second-hand-list-page > header {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid rgba(212, 160, 23, .24);
+    border-radius: 1rem;
+    background:
+        radial-gradient(circle at 100% 0, rgba(212, 160, 23, .1), transparent 18rem),
+        linear-gradient(145deg, #181b28, #12141e);
+}
+
+.second-hand-list-page > header .section-title {
+    font-size: clamp(1.6rem, 4vw, 2.25rem);
+    line-height: 1.35;
+}
+
+.second-hand-list-page > form.card-dark {
+    border-color: rgba(212, 160, 23, .2);
+    border-radius: 1rem;
+}
+
+.second-hand-list-page .form-control-dark,
+.second-hand-list-page .form-select-dark {
+    min-height: 44px;
+    border-color: #3a3e4d;
+    border-radius: .65rem;
+}
+
+.second-hand-list-page .btn {
+    min-height: 44px;
+    border-radius: .65rem;
+}
+
+.second-hand-list-page .second-hand-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.second-hand-list-page .second-hand-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.second-hand-list-page .second-hand-category,
+.second-hand-list-page .second-hand-card h2 {
+    overflow-wrap: anywhere;
+}
+
+.second-hand-list-page .second-hand-card h2 {
+    line-height: 1.45;
+}
+
+.second-hand-list-page .second-hand-price {
+    margin-top: auto;
+    padding-top: .35rem;
+}
+
+.second-hand-list-page .second-hand-card:focus-visible {
+    outline: 2px solid #d4a017;
+    outline-offset: 3px;
+}
+
+.second-hand-detail-page {
+    font-family: "Noto Sans Khmer", "Khmer OS Battambang", "Khmer OS", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.65;
+}
+
+.second-hand-detail-page .second-hand-detail-image {
+    height: clamp(18rem, 45vw, 34rem);
+    border: 1px solid rgba(212, 160, 23, .24);
+    border-radius: 1rem;
+    background:
+        radial-gradient(circle at 50% 40%, rgba(212, 160, 23, .1), transparent 60%),
+        #171a29;
+}
+
+.second-hand-detail-page .second-hand-detail-image img {
+    padding: 1rem;
+    object-fit: contain;
+}
+
+.second-hand-detail-page .second-hand-detail-summary {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid rgba(212, 160, 23, .24);
+    border-radius: 1rem;
+    background: linear-gradient(155deg, #181b28, #12141e);
+}
+
+.second-hand-detail-page .second-hand-detail-summary h1 {
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.second-hand-detail-page .detail-price {
+    font-size: clamp(1.35rem, 3vw, 1.8rem);
+}
+
+.second-hand-detail-page .second-hand-condition-note,
+.second-hand-detail-page > .row p {
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.second-hand-detail-page .second-hand-thumbnail {
+    min-height: 58px;
+}
+
+.second-hand-detail-page .second-hand-thumbnail:focus-visible {
+    outline: 2px solid #d4a017;
+    outline-offset: 2px;
+}
+
+.second-hand-detail-page form .btn {
+    min-height: 48px;
+    border-radius: .65rem;
+}
+
+@media (max-width: 575.98px) {
+    .second-hand-detail-page .second-hand-detail-image {
+        height: clamp(18rem, 88vw, 26rem);
+    }
+
+    .second-hand-detail-page .second-hand-detail-summary {
+        border-radius: .85rem;
+    }
+}
