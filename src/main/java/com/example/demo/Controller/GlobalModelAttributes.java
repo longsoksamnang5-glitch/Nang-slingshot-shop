@@ -4,6 +4,7 @@ import com.example.demo.dto.ShopInfo;
 import com.example.demo.Repository.ProductRepository;
 import com.example.demo.service.CartService;
 import com.example.demo.service.SettingsService;
+import com.example.demo.service.OrderFeedbackService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -17,12 +18,15 @@ public class GlobalModelAttributes {
     private final ProductRepository productRepository;
     private final CartService cartService;
     private final SettingsService settingsService;
+    private final OrderFeedbackService orderFeedbackService;
 
     public GlobalModelAttributes(ProductRepository productRepository, CartService cartService,
-                                 SettingsService settingsService) {
+                                 SettingsService settingsService,
+                                 OrderFeedbackService orderFeedbackService) {
         this.productRepository = productRepository;
         this.cartService = cartService;
         this.settingsService = settingsService;
+        this.orderFeedbackService = orderFeedbackService;
     }
 
     @ModelAttribute("shop")
@@ -67,6 +71,15 @@ public class GlobalModelAttributes {
             return null;
         }
         return productRepository.countLowStock() + productRepository.countOutOfStock();
+    }
+
+    @ModelAttribute("feedbackUnreadCount")
+    public Long feedbackUnreadCount(HttpServletRequest request) {
+        boolean adminPage = request.getRequestURI().startsWith(request.getContextPath() + "/admin");
+        if (!adminPage || !isAdmin()) {
+            return null;
+        }
+        return orderFeedbackService.unreadCount();
     }
 
     private boolean hasRole(String role) {

@@ -131,6 +131,10 @@
             <div th:unless="${p.imageUrl}" class="product-img-empty"><i class="fa-solid fa-image"></i></div>
             <span th:unless="${p.inStock}" class="badge bg-danger stock-badge">Out of stock</span>
             <span th:if="${p.lowStock}" class="badge bg-warning text-dark stock-badge">Only <span th:text="${p.stock}">3</span> left</span>
+            <div class="position-absolute top-0 start-0 d-flex flex-column align-items-start gap-1 m-2">
+                <span th:if="${p.popularUnits > 0}" class="badge bg-warning text-dark">Popular</span>
+                <span th:if="${p.allTimeUnits > 0}" class="badge bg-info text-dark">Best seller</span>
+            </div>
         </a>
         <div class="product-body">
             <small class="text-secondary" th:text="${p.categoryName}">Category</small>

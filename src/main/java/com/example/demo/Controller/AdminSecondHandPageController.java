@@ -3,6 +3,7 @@ package com.example.demo.Controller;
 import com.example.demo.Repository.CategoryRepository;
 import com.example.demo.dto.SecondHandProductDtos;
 import com.example.demo.dto.SecondHandProductForm;
+import com.example.demo.dto.SecondHandPhotoView;
 import com.example.demo.dto.SecondHandProductRequest;
 import com.example.demo.enums.ConditionGrade;
 import com.example.demo.enums.ProductStatus;
@@ -27,6 +28,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.util.List;
 
 @Controller
 @RequestMapping("/admin/second-hand-products")
@@ -65,26 +67,26 @@ public class AdminSecondHandPageController {
 
     @GetMapping("/new")
     public String createForm(Model model) {
-        return formView(model, new SecondHandProductForm(), false);
+        return formView(model, new SecondHandProductForm(), false, null);
     }
 
     @PostMapping
     public String create(@Valid @ModelAttribute("form") SecondHandProductForm form,
                          BindingResult result,
-                         @RequestParam(value = "image", required = false) MultipartFile image,
+                         @RequestParam(value = "images", required = false) List<MultipartFile> images,
                          Principal principal, Model model, RedirectAttributes redirectAttributes) {
         if (!result.hasErrors()) {
             try {
                 SecondHandProductDtos.SecondHandProduct product =
-                        productService.create(toRequest(form), image, principal.getName());
+                        productService.create(toRequest(form), images, principal.getName());
                 redirectAttributes.addFlashAttribute("successMessage",
-                        "Second-hand product created. Add its stock through Stock In.");
+                        "Second-hand product created with its photos. Add its stock through Stock In.");
                 return "redirect:/admin/second-hand-products/" + product.productId() + "/edit";
             } catch (BusinessException e) {
                 result.reject("business", e.getMessage());
             }
         }
-        return formView(model, form, false);
+        return formView(model, form, false, null);
     }
 
     @GetMapping("/{productId}/edit")
@@ -92,7 +94,7 @@ public class AdminSecondHandPageController {
                            RedirectAttributes redirectAttributes) {
         try {
             model.addAttribute("productId", productId);
-            return formView(model, toForm(productService.getAdmin(productId)), true);
+            return formView(model, toForm(productId, productService.getAdmin(productId)), true, productId);
         } catch (BusinessException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/admin/second-hand-products";
@@ -103,11 +105,11 @@ public class AdminSecondHandPageController {
     public String update(@PathVariable Long productId,
                          @Valid @ModelAttribute("form") SecondHandProductForm form,
                          BindingResult result,
-                         @RequestParam(value = "image", required = false) MultipartFile image,
+                         @RequestParam(value = "images", required = false) List<MultipartFile> images,
                          Principal principal, Model model, RedirectAttributes redirectAttributes) {
         try {
             if (!result.hasErrors()) {
-                productService.update(productId, toRequest(form), image, principal.getName());
+                productService.update(productId, toRequest(form), images, principal.getName());
                 redirectAttributes.addFlashAttribute("successMessage", "Second-hand listing updated.");
                 return "redirect:/admin/second-hand-products/" + productId + "/edit";
             }
@@ -118,11 +120,13 @@ public class AdminSecondHandPageController {
             result.reject("business", e.getMessage());
         }
         model.addAttribute("productId", productId);
-        return formView(model, form, true);
+        return formView(model, form, true, productId);
     }
 
-    private String formView(Model model, SecondHandProductForm form, boolean editMode) {
+    private String formView(Model model, SecondHandProductForm form, boolean editMode, Long productId) {
         model.addAttribute("form", form);
+        model.addAttribute("existingPhotos",
+                editMode ? productService.getPhotos(productId) : List.<SecondHandPhotoView>of());
         model.addAttribute("categories", categoryRepository.findAll(Sort.by("name")));
         model.addAttribute("grades", ConditionGrade.values());
         model.addAttribute("statuses", ProductStatus.values());
@@ -137,10 +141,12 @@ public class AdminSecondHandPageController {
                         form.getDescription(), form.getSellingPrice(), form.getCostPrice(),
                         form.getMinStockAlert(), form.getStatus()),
                 form.getConditionGrade(), form.getConditionNotes(), form.getKnownDefects(),
-                form.getIncludedItems(), form.getYearBought(), form.getOriginalPrice());
+                form.getIncludedItems(), form.getYearBought(), form.getOriginalPrice(),
+                form.getKeepImageIds(), form.getCoverPhoto());
     }
 
-    private static SecondHandProductForm toForm(SecondHandProductDtos.SecondHandProductAdmin adminProduct) {
+    private SecondHandProductForm toForm(Long productId,
+                                         SecondHandProductDtos.SecondHandProductAdmin adminProduct) {
         SecondHandProductDtos.SecondHandProduct product = adminProduct.product();
         SecondHandProductForm form = new SecondHandProductForm();
         form.setName(product.name());
@@ -159,6 +165,10 @@ public class AdminSecondHandPageController {
         form.setOriginalPrice(product.originalPrice());
         form.setCurrentImageUrl(product.imageUrl());
         form.setCurrentStock(product.stockQuantity());
+        List<SecondHandPhotoView> photos = productService.getPhotos(productId);
+        form.setKeepImageIds(photos.stream().map(SecondHandPhotoView::id).toList());
+        photos.stream().filter(SecondHandPhotoView::cover).findFirst()
+                .ifPresent(photo -> form.setCoverPhoto("existing-" + photo.id()));
         return form;
     }
 }

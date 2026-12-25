@@ -9,6 +9,7 @@ import com.example.demo.enums.PaymentMethod;
 import com.example.demo.exception.BusinessException;
 import com.example.demo.service.InventoryService;
 import com.example.demo.service.OrderService;
+import com.example.demo.service.OrderFeedbackService;
 import jakarta.validation.Valid;
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.dao.ConcurrencyFailureException;
@@ -31,10 +32,13 @@ public class AdminOrderController {
 
     private final OrderService orderService;
     private final InventoryService inventoryService;
+    private final OrderFeedbackService feedbackService;
 
-    public AdminOrderController(OrderService orderService, InventoryService inventoryService) {
+    public AdminOrderController(OrderService orderService, InventoryService inventoryService,
+                                OrderFeedbackService feedbackService) {
         this.orderService = orderService;
         this.inventoryService = inventoryService;
+        this.feedbackService = feedbackService;
     }
 
     @InitBinder("form")
@@ -96,6 +100,7 @@ public class AdminOrderController {
         }
         model.addAttribute("order", order);
         model.addAttribute("movements", inventoryService.getMovementsForOrder(id));
+        model.addAttribute("orderFeedback", feedbackService.findForOrder(id).orElse(null));
         model.addAttribute("deductAtLabel", orderService.getDeductAtLabel());
         return "admin/orders/detail";
     }

@@ -40,6 +40,8 @@ public class ProductForm {
     @NotNull(message = "Status is required")
     private ProductStatus status = ProductStatus.ACTIVE;
 
+    private Boolean pinned = false;
+
     // Display only (filled by the service on the edit page, never bound from the form)
     private String currentImageUrl;
     private int currentStock;
@@ -60,6 +62,8 @@ public class ProductForm {
     public void setMinStockAlert(Integer minStockAlert) { this.minStockAlert = minStockAlert; }
     public ProductStatus getStatus() { return status; }
     public void setStatus(ProductStatus status) { this.status = status; }
+    public Boolean getPinned() { return pinned; }
+    public void setPinned(Boolean pinned) { this.pinned = pinned; }
     public String getCurrentImageUrl() { return currentImageUrl; }
     public void setCurrentImageUrl(String currentImageUrl) { this.currentImageUrl = currentImageUrl; }
     public int getCurrentStock() { return currentStock; }

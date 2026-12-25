@@ -13,8 +13,10 @@
     <div class="row g-4 g-lg-5">
         <div class="col-12 col-lg-6">
             <div class="second-hand-detail-image" data-image-gallery>
-                <img th:if="${product.imageUrl != null}" th:src="${product.imageUrl}"
-                     th:alt="${product.name}" id="gallery-main-image">
+                <button th:if="${product.imageUrl != null}" type="button" class="second-hand-gallery-open"
+                        data-gallery-open th:attr="aria-label=|Enlarge ${product.name} photo|">
+                    <img th:src="${product.imageUrl}" th:alt="${product.name}" id="gallery-main-image">
+                </button>
                 <div th:unless="${product.imageUrl != null}" class="second-hand-image-placeholder">
                     <i class="fa-solid fa-recycle" aria-hidden="true"></i>
                 </div>
@@ -66,6 +68,15 @@
                  class="alert alert-secondary">This item is no longer available.</div>
         </div>
     </div>
+    <dialog id="photo-enlargement" class="second-hand-photo-dialog">
+        <div class="second-hand-photo-dialog-content">
+            <button type="button" class="btn btn-gold second-hand-photo-dialog-close"
+                    data-dialog-close aria-label="Close enlarged photo">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+            <img src="" alt="" class="second-hand-enlarged-photo">
+        </div>
+    </dialog>
 </main>
 <script th:src="@{/js/second-hand.js}" defer></script>
 <div th:replace="~{fragments/shop-layout :: footer}"></div>

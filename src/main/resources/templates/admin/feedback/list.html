@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customer feedback')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar('feedback')}"></div>
+
+<div class="main-content">
+    <div th:replace="~{fragments/layout :: topbar('Customer feedback')}"></div>
+
+    <main class="page-body">
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-star"></i></div>
+                    <div>
+                        <div class="stat-label">Average rating</div>
+                        <div class="stat-value" th:text="${#numbers.formatDecimal(averageRating, 1, 2)}">0.00</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6">
+                <div class="card-dark stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-envelope"></i></div>
+                    <div>
+                        <div class="stat-label">Unread feedback</div>
+                        <div class="stat-value" th:text="${unreadCount}">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-dark p-3 mb-3">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-12 col-md-6">
+                    <label for="feedbackKeyword" class="form-label">Order or customer</label>
+                    <input id="feedbackKeyword" type="search" name="keyword" class="form-control form-control-dark"
+                           th:value="${keyword}" placeholder="Search feedback">
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="feedbackStars" class="form-label">Stars</label>
+                    <select id="feedbackStars" name="stars" class="form-select form-select-dark">
+                        <option value="">All stars</option>
+                        <option th:each="n : ${#numbers.sequence(1, 5)}" th:value="${n}"
+                                th:selected="${stars != null and stars == n}" th:text="${n + ' star' + (n == 1 ? '' : 's')}">1 star</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <button type="submit" class="btn btn-gold w-100"><i class="fa-solid fa-filter me-1"></i> Filter</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card-dark p-3">
+            <div class="table-responsive">
+                <table class="table table-dark-custom table-hover align-middle mb-0">
+                    <thead>
+                    <tr><th>Order</th><th>Customer</th><th>Stars</th><th>Comment</th><th>Date</th><th>Status</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="f : ${feedback.content}"
+                        th:classappend="${f.unread} ? 'feedback-unread'">
+                        <td>
+                            <a class="text-gold text-decoration-none fw-semibold"
+                               th:href="@{/admin/orders/{id}(id=${f.orderId})}"
+                               th:text="${f.orderNumber}">ORD-1</a>
+                        </td>
+                        <td th:text="${f.customerName}">Customer</td>
+                        <td class="text-nowrap">
+                            <span class="text-gold" th:text="${f.stars}">5</span>
+                            <i class="fa-solid fa-star text-gold"></i>
+                        </td>
+                        <td th:text="${f.comment ?: '-'}" class="feedback-comment">Comment</td>
+                        <td class="text-nowrap" th:text="${#temporals.format(f.createdAt, 'dd MMM yyyy HH:mm')}">Date</td>
+                        <td><span class="badge" th:classappend="${f.unread} ? 'bg-warning text-dark' : 'bg-secondary'"
+                                  th:text="${f.unread} ? 'Unread' : 'Read'">Unread</span></td>
+                        <td>
+                            <form th:if="${f.unread}" th:action="@{/admin/feedback/{id}/read(id=${f.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Mark as read</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${feedback.empty}">
+                        <td colspan="7" class="text-center text-secondary py-4">No feedback found</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <nav th:if="${feedback.totalPages > 1}" class="mt-3">
+                <ul class="pagination justify-content-center mb-0 flex-wrap">
+                    <li class="page-item" th:classappend="${!feedback.hasPrevious()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/admin/feedback(page=${feedback.number - 1},keyword=${keyword},stars=${stars})}">&laquo;</a></li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, feedback.totalPages - 1)}"
+                        th:classappend="${i == feedback.number} ? 'active'">
+                        <a class="page-link" th:text="${i + 1}"
+                           th:href="@{/admin/feedback(page=${i},keyword=${keyword},stars=${stars})}">1</a></li>
+                    <li class="page-item" th:classappend="${!feedback.hasNext()} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/admin/feedback(page=${feedback.number + 1},keyword=${keyword},stars=${stars})}">&raquo;</a></li>
+                </ul>
+            </nav>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: common}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

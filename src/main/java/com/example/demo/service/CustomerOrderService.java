@@ -11,6 +11,7 @@ import com.example.demo.enums.PaymentMethod;
 import com.example.demo.enums.PaymentStatus;
 import com.example.demo.exception.BusinessException;
 import com.example.demo.Repository.ApplicationUserRepository;
+import com.example.demo.Repository.OrderFeedbackRepository;
 import com.example.demo.Repository.OrderRepository;
 import com.example.demo.Repository.PaymentRepository;
 import org.springframework.data.domain.Page;
@@ -34,15 +35,18 @@ public class CustomerOrderService {
     private final OrderRepository orderRepository;
     private final PaymentRepository paymentRepository;
     private final OrderService orderService;
+    private final OrderFeedbackRepository feedbackRepository;
 
     public CustomerOrderService(ApplicationUserRepository userRepository,
                                 OrderRepository orderRepository,
                                 PaymentRepository paymentRepository,
-                                OrderService orderService) {
+                                OrderService orderService,
+                                OrderFeedbackRepository feedbackRepository) {
         this.userRepository = userRepository;
         this.orderRepository = orderRepository;
         this.paymentRepository = paymentRepository;
         this.orderService = orderService;
+        this.feedbackRepository = feedbackRepository;
     }
 
     public static String methodLabel(PaymentMethod method) {
@@ -109,7 +113,9 @@ public class CustomerOrderService {
                 o.getOrderNumber(), o.getCreatedAt(),
                 o.getItems().stream().mapToInt(OrderItem::getQuantity).sum(),
                 o.getTotalAmount(), o.getStatus(),
-                paymentStatuses.getOrDefault(o.getId(), PaymentStatus.UNPAID)));
+                paymentStatuses.getOrDefault(o.getId(), PaymentStatus.UNPAID),
+                o.getStatus() == OrderStatus.SHIPPED,
+                feedbackRepository.existsByOrderId(o.getId())));
     }
 
     @Transactional(readOnly = true)
@@ -135,7 +141,11 @@ public class CustomerOrderService {
                 o.getStatus() == OrderStatus.PENDING,
                 paymentStatus == PaymentStatus.UNPAID
                         && o.getPaymentMethod() != PaymentMethod.CASH_ON_DELIVERY
-                        && o.getStatus() != OrderStatus.CANCELLED);
+                        && o.getStatus() != OrderStatus.CANCELLED,
+                o.getStatus() == OrderStatus.SHIPPED,
+                feedbackRepository.findByOrderId(o.getId())
+                        .map(f -> new DeliveryFeedbackView(f.getStars(), f.getComment(), f.getCreatedAt()))
+                        .orElse(null));
     }
 
     @Transactional
@@ -144,6 +154,14 @@ public class CustomerOrderService {
         Long orderId = orderRepository.findIdByOrderNumberAndCustomerId(orderNumber, customer.getId())
                 .orElseThrow(() -> new BusinessException("Order not found"));
         orderService.cancelPendingOrder(orderId, username);
+    }
+
+    @Transactional
+    public void markReceived(String username, String orderNumber) {
+        Customer customer = currentCustomer(username);
+        Long orderId = orderRepository.findIdByOrderNumberAndCustomerId(orderNumber, customer.getId())
+                .orElseThrow(() -> new BusinessException("Order not found"));
+        orderService.updateStatus(orderId, OrderStatus.DELIVERED, username);
     }
 
     // ----------------------S------------------------------------------ helpers

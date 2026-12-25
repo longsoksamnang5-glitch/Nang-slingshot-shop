@@ -31,6 +31,7 @@ public class HomeController {
         model.addAttribute("categories", shopService.categories());
         var featuredProducts = shopService.featuredProducts();
         model.addAttribute("featuredProducts", featuredProducts);
+        model.addAttribute("popularProducts", shopService.popularProducts());
         model.addAttribute("featuredSecondHandProducts", secondHandShopService
                 .browse(null, null, null, null, "newest", 0, SECOND_HAND_FEATURED_SIZE)
                 .getContent());
@@ -44,7 +45,7 @@ public class HomeController {
     @GetMapping("/products")
     public String products(@RequestParam(required = false) String keyword,
                            @RequestParam(required = false) Long categoryId,
-                           @RequestParam(defaultValue = "newest") String sort,
+                           @RequestParam(defaultValue = "popular") String sort,
                            @RequestParam(defaultValue = "0") int page,
                            Model model) {
         Page<ShopProductView> products = shopService.search(keyword, categoryId, sort, page, PAGE_SIZE);

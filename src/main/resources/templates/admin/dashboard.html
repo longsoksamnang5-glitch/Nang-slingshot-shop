@@ -184,6 +184,38 @@
         </div>
 
         <!-- Recent orders + recent inventory activity -->
+        <div class="row g-3 mb-3">
+            <div class="col-12">
+                <div class="card-dark p-3">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h6 class="text-gold mb-0"><i class="fa-solid fa-star me-2"></i>Latest feedback</h6>
+                        <a th:href="@{/admin/feedback}" class="btn btn-sm btn-outline-warning">View all</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-dark-custom align-middle mb-0">
+                            <thead><tr><th>Order</th><th>Customer</th><th>Rating</th><th>Comment</th><th>Date</th></tr></thead>
+                            <tbody>
+                            <tr th:each="f : ${latestFeedback}">
+                                <td><a class="text-gold text-decoration-none"
+                                       th:href="@{/admin/orders/{id}(id=${f.orderId})}" th:text="${f.orderNumber}">ORD-1</a></td>
+                                <td th:text="${f.customerName}">Customer</td>
+                                <td class="text-nowrap">
+                                    <span class="text-gold" th:text="${f.stars}">5</span>
+                                    <i class="fa-solid fa-star text-gold"></i>
+                                </td>
+                                <td th:text="${f.comment ?: '-'}" class="feedback-comment">Comment</td>
+                                <td class="text-nowrap" th:text="${#temporals.format(f.createdAt, 'dd MMM yyyy HH:mm')}">Date</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(latestFeedback)}">
+                                <td colspan="5" class="text-center text-secondary py-3">No feedback yet</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="row g-3">
             <div class="col-12 col-xl-6">
                 <div class="card-dark p-3 h-100">

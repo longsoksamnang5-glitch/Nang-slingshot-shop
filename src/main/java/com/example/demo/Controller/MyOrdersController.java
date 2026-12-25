@@ -1,13 +1,18 @@
 package com.example.demo.Controller;
 
 import com.example.demo.exception.BusinessException;
+import com.example.demo.dto.FeedbackForm;
 import com.example.demo.service.CustomerOrderService;
 import com.example.demo.service.InvoiceService;
+import com.example.demo.service.OrderFeedbackService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.validation.BindingResult;
 
 import java.security.Principal;
 import java.util.List;
@@ -21,10 +26,20 @@ public class MyOrdersController {
 
     private final CustomerOrderService customerOrderService;
     private final InvoiceService invoiceService;
+    private final OrderFeedbackService orderFeedbackService;
 
     public MyOrdersController(CustomerOrderService customerOrderService, InvoiceService invoiceService) {
         this.customerOrderService = customerOrderService;
         this.invoiceService = invoiceService;
+        this.orderFeedbackService = null;
+    }
+
+    @Autowired
+    public MyOrdersController(CustomerOrderService customerOrderService, InvoiceService invoiceService,
+                              OrderFeedbackService orderFeedbackService) {
+        this.customerOrderService = customerOrderService;
+        this.invoiceService = invoiceService;
+        this.orderFeedbackService = orderFeedbackService;
     }
 
     @GetMapping
@@ -48,6 +63,7 @@ public class MyOrdersController {
             ra.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/my-orders";
         }
+        model.addAttribute("feedbackForm", new FeedbackForm());
         model.addAttribute("steps", STEPS);
         return "shop/my-order-detail";
     }
@@ -75,6 +91,38 @@ public class MyOrdersController {
             ra.addFlashAttribute("errorMessage", e.getMessage());
         } catch (ConcurrencyFailureException e) {
             ra.addFlashAttribute("errorMessage", "The order was changed at the same time. Please check it and try again.");
+        }
+        return "redirect:/my-orders/" + orderNumber;
+    }
+
+    @PostMapping("/{orderNumber}/received")
+    public String received(@PathVariable String orderNumber, Principal principal, RedirectAttributes ra) {
+        try {
+            customerOrderService.markReceived(principal.getName(), orderNumber);
+            ra.addFlashAttribute("successMessage", "The order is now marked as received.");
+        } catch (BusinessException | ConcurrencyFailureException e) {
+            ra.addFlashAttribute("errorMessage", e instanceof ConcurrencyFailureException
+                    ? "The order changed at the same time. Please try again."
+                    : e.getMessage());
+        }
+        return "redirect:/my-orders/" + orderNumber;
+    }
+
+    @PostMapping("/{orderNumber}/feedback")
+    public String feedback(@PathVariable String orderNumber,
+                           @Valid @ModelAttribute("feedbackForm") FeedbackForm form,
+                           BindingResult result,
+                           Principal principal,
+                           RedirectAttributes ra) {
+        if (result.hasErrors()) {
+            ra.addFlashAttribute("errorMessage", "Choose 1 to 5 stars and keep the comment to 500 characters.");
+            return "redirect:/my-orders/" + orderNumber;
+        }
+        try {
+            orderFeedbackService.submit(principal.getName(), orderNumber, form);
+            ra.addFlashAttribute("successMessage", "Thank you! Your delivery feedback was submitted.");
+        } catch (BusinessException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/my-orders/" + orderNumber;
     }

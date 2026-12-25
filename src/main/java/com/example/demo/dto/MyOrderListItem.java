@@ -7,5 +7,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public record MyOrderListItem(String orderNumber, LocalDateTime createdAt, int itemCount,
-                              BigDecimal totalAmount, OrderStatus status, PaymentStatus paymentStatus) {
+                              BigDecimal totalAmount, OrderStatus status, PaymentStatus paymentStatus,
+                              boolean canMarkReceived, boolean hasFeedback) {
 }

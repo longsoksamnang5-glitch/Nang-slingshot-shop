@@ -106,6 +106,61 @@
                 <a th:href="${shop.facebookUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-facebook">
                     <i class="fa-brands fa-facebook-f me-1"></i> Facebook</a>
             </div>
+
+            <div class="card-dark p-4 mt-4" th:if="${order.canMarkReceived}">
+                <h6 class="text-gold mb-3"><i class="fa-solid fa-box-circle-check me-2"></i>Delivery confirmation</h6>
+                <p class="small text-secondary">If you received this order, confirm it before rating the delivery.</p>
+                <form th:action="@{/my-orders/{n}/received(n=${order.orderNumber})}" method="post"
+                      data-confirm="Confirm that you received this order?">
+                    <button type="submit" class="btn btn-gold w-100">
+                        <i class="fa-solid fa-check me-1"></i> I received it
+                    </button>
+                </form>
+            </div>
+
+            <div class="card-dark p-4 mt-4" th:if="${order.status.name() == 'DELIVERED' and order.feedback == null}">
+                <h6 class="text-gold mb-3"><i class="fa-solid fa-star me-2"></i>Rate delivery</h6>
+                <form th:action="@{/my-orders/{n}/feedback(n=${order.orderNumber})}"
+                      method="post" th:object="${feedbackForm}">
+                    <fieldset class="delivery-rating mb-3">
+                        <legend class="form-label">Rating <span class="text-danger">*</span></legend>
+                        <div class="star-options">
+                            <input type="radio" id="star5" name="stars" value="5" required th:field="*{stars}">
+                            <label for="star5" title="5 stars"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="star4" name="stars" value="4" th:field="*{stars}">
+                            <label for="star4" title="4 stars"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="star3" name="stars" value="3" th:field="*{stars}">
+                            <label for="star3" title="3 stars"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="star2" name="stars" value="2" th:field="*{stars}">
+                            <label for="star2" title="2 stars"><i class="fa-solid fa-star"></i></label>
+                            <input type="radio" id="star1" name="stars" value="1" th:field="*{stars}">
+                            <label for="star1" title="1 star"><i class="fa-solid fa-star"></i></label>
+                        </div>
+                    </fieldset>
+                    <div class="mb-3">
+                        <label for="feedbackComment" class="form-label">Comment <span class="text-secondary">(optional)</span></label>
+                        <textarea id="feedbackComment" name="comment" th:field="*{comment}"
+                                  class="form-control form-control-dark" rows="4" maxlength="500"
+                                  placeholder="Tell us about the delivery"></textarea>
+                        <div class="small text-secondary text-end mt-1"><span id="feedbackCount">0</span>/500</div>
+                    </div>
+                    <button type="submit" class="btn btn-gold w-100">
+                        <i class="fa-solid fa-paper-plane me-1"></i> Send feedback
+                    </button>
+                </form>
+            </div>
+
+            <div class="card-dark p-4 mt-4" th:if="${order.feedback != null}">
+                <h6 class="text-gold mb-3"><i class="fa-solid fa-circle-check me-2"></i>Thank you for your feedback</h6>
+                <div class="display-stars mb-2" aria-label="Delivery rating">
+                    <i th:each="n : ${#numbers.sequence(1, 5)}"
+                       class="fa-star"
+                       th:classappend="${n <= order.feedback.stars} ? 'fa-solid text-gold' : 'fa-regular text-secondary'"></i>
+                </div>
+                <p class="mb-1" th:if="${order.feedback.comment}" th:text="${order.feedback.comment}">Comment</p>
+                <small class="text-secondary"
+                       th:text="${#temporals.format(order.feedback.createdAt, 'dd MMM yyyy HH:mm')}">Date</small>
+            </div>
         </div>
     </div>
 </main>
@@ -113,5 +168,14 @@
 <div th:replace="~{fragments/shop-layout :: footer}"></div>
 <div th:replace="~{fragments/shop-layout :: contactFloat}"></div>
 <th:block th:replace="~{fragments/shop-layout :: scripts}"></th:block>
+<script>
+    const feedbackComment = document.getElementById('feedbackComment');
+    const feedbackCount = document.getElementById('feedbackCount');
+    if (feedbackComment && feedbackCount) {
+        const updateCount = () => feedbackCount.textContent = feedbackComment.value.length;
+        feedbackComment.addEventListener('input', updateCount);
+        updateCount();
+    }
+</script>
 </body>
 </html>

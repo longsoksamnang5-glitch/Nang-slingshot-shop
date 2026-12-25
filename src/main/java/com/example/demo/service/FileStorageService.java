@@ -5,17 +5,36 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.imageio.IIOImage;
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.ImageWriteParam;
+import javax.imageio.ImageWriter;
+import javax.imageio.stream.ImageInputStream;
+import javax.imageio.stream.ImageOutputStream;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Iterator;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class FileStorageService {
 
     private static final long MAX_BYTES = 5L * 1024 * 1024;
+    private static final long MAX_PIXELS = 40_000_000L;
+    private static final int MAX_DIMENSION = 1920;
     private static final String URL_PREFIX = "/uploads/products/";
+    private static final Set<String> SECOND_HAND_FORMATS = Set.of("jpeg", "jpg", "png", "webp");
 
     private final Path productDir;
 
@@ -60,6 +79,30 @@ public class FileStorageService {
         return URL_PREFIX + filename;
     }
 
+    public String storeSecondHandImage(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new BusinessException("Choose a photo to upload");
+        }
+        if (file.getSize() > MAX_BYTES) {
+            throw new BusinessException("Each photo must be 5 MB or smaller");
+        }
+
+        try {
+            byte[] data = file.getBytes();
+            if (data.length == 0 || data.length > MAX_BYTES) {
+                throw new BusinessException("Each photo must be 5 MB or smaller");
+            }
+            BufferedImage decoded = decodeSecondHandImage(data);
+            BufferedImage resized = resize(decoded);
+            byte[] jpeg = encodeJpeg(resized);
+            String filename = UUID.randomUUID() + ".jpg";
+            Files.write(productDir.resolve(filename), jpeg);
+            return URL_PREFIX + filename;
+        } catch (IOException e) {
+            throw new BusinessException("Could not process or save the photo");
+        }
+    }
+
     public void delete(String imageUrl) {
         if (imageUrl == null || !imageUrl.startsWith(URL_PREFIX)) {
             return;
@@ -94,5 +137,78 @@ public class FileStorageService {
             return "webp";
         }
         return null;
+    }
+
+    private static BufferedImage decodeSecondHandImage(byte[] data) throws IOException {
+        try (ImageInputStream input = ImageIO.createImageInputStream(new ByteArrayInputStream(data))) {
+            if (input == null) {
+                throw new BusinessException("The uploaded file is not a valid JPG, PNG or WebP photo");
+            }
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
+            if (!readers.hasNext()) {
+                throw new BusinessException("The uploaded file is not a valid JPG, PNG or WebP photo");
+            }
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(input, true, true);
+                String format = reader.getFormatName().toLowerCase(Locale.ROOT);
+                if (!SECOND_HAND_FORMATS.contains(format)) {
+                    throw new BusinessException("Only JPG, PNG or WebP photos are allowed");
+                }
+                int width = reader.getWidth(0);
+                int height = reader.getHeight(0);
+                if (width <= 0 || height <= 0 || (long) width * height > MAX_PIXELS) {
+                    throw new BusinessException("Photo dimensions are too large to process safely");
+                }
+                BufferedImage image = reader.read(0);
+                if (image == null) {
+                    throw new BusinessException("The uploaded file is not a decodable photo");
+                }
+                return image;
+            } finally {
+                reader.dispose();
+            }
+        }
+    }
+
+    private static BufferedImage resize(BufferedImage source) {
+        double scale = Math.min(1.0, (double) MAX_DIMENSION / Math.max(source.getWidth(), source.getHeight()));
+        int width = Math.max(1, (int) Math.round(source.getWidth() * scale));
+        int height = Math.max(1, (int) Math.round(source.getHeight() * scale));
+        BufferedImage target = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = target.createGraphics();
+        try {
+            graphics.setColor(Color.WHITE);
+            graphics.fillRect(0, 0, width, height);
+            graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            graphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            graphics.drawImage(source, 0, 0, width, height, null);
+        } finally {
+            graphics.dispose();
+        }
+        return target;
+    }
+
+    private static byte[] encodeJpeg(BufferedImage image) throws IOException {
+        Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName("jpg");
+        if (!writers.hasNext()) {
+            throw new IllegalStateException("No JPEG image writer is available");
+        }
+        ImageWriter writer = writers.next();
+        try (ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+             ImageOutputStream output = ImageIO.createImageOutputStream(bytes)) {
+            writer.setOutput(output);
+            ImageWriteParam parameters = writer.getDefaultWriteParam();
+            if (parameters.canWriteCompressed()) {
+                parameters.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+                parameters.setCompressionQuality(0.86f);
+            }
+            writer.write(null, new IIOImage(image, null, null), parameters);
+            output.flush();
+            return bytes.toByteArray();
+        } finally {
+            writer.dispose();
+        }
     }
 }

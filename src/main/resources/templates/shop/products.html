@@ -31,6 +31,7 @@
             <div class="col-6 col-md-2">
                 <label for="sort" class="form-label">Sort by</label>
                 <select id="sort" name="sort" class="form-select form-select-dark">
+                    <option value="popular" th:selected="${sort == 'popular'}">Popular</option>
                     <option value="newest" th:selected="${sort == 'newest'}">Newest</option>
                     <option value="name" th:selected="${sort == 'name'}">Name</option>
                     <option value="price-low" th:selected="${sort == 'price-low'}">Price: low to high</option>

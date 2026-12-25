@@ -19,6 +19,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -56,13 +57,38 @@ class ProductServiceTest {
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
         when(productRepository.saveAndFlush(any(Product.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
+        ProductForm form = productForm(" nang-01 ");
+        form.setPinned(true);
 
-        Product saved = productService.create(productForm(" nang-01 "), null, "admin");
+        Product saved = productService.create(form, null, "admin");
 
         assertEquals("NANG-01", saved.getSku());
         assertEquals(0, saved.getStockQuantity());
         assertEquals(category, saved.getCategory());
+        assertTrue(saved.isPinned());
         verify(productRepository).saveAndFlush(saved);
+    }
+
+    @Test
+    void updateWithoutPinFieldPreservesCurrentPin() {
+        Category category = new Category("Slingshots");
+        category.setId(1L);
+        Product product = new Product();
+        product.setId(5L);
+        product.setName("Pinned Slingshot");
+        product.setSku("NANG-01");
+        product.setCategory(category);
+        product.setPinned(true);
+        when(productRepository.findById(5L)).thenReturn(Optional.of(product));
+        when(productRepository.existsBySkuAndIdNot("NANG-01", 5L)).thenReturn(false);
+        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
+        when(productRepository.saveAndFlush(product)).thenReturn(product);
+        ProductForm form = productForm("NANG-01");
+        form.setPinned(null);
+
+        productService.update(5L, form, null, "admin");
+
+        assertTrue(product.isPinned());
     }
 
     @Test

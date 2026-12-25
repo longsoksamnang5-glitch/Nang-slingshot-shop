@@ -137,6 +137,7 @@ public class ApiProductController {
         form.setCostPrice(request.getCostPrice());
         form.setMinStockAlert(request.getMinStockAlert());
         form.setStatus(request.getStatus() ? ProductStatus.ACTIVE : ProductStatus.INACTIVE);
+        form.setPinned(request.getPinned());
         return form;
     }
 

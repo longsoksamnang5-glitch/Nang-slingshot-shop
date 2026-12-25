@@ -79,6 +79,13 @@
 }
 
 /* ---------- Stat cards ---------- */
+.feedback-unread { background: rgba(212, 160, 23, 0.055); }
+.feedback-comment {
+    min-width: 220px;
+    max-width: 420px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
 .stat-card { padding: 1.1rem 1.25rem; display: flex; align-items: center; gap: 1rem; height: 100%; }
 .stat-icon {
     width: 48px; height: 48px;

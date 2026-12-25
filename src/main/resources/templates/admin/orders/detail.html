@@ -141,6 +141,27 @@
                         <button type="submit" class="btn btn-sm btn-gold"><i class="fa-solid fa-check me-1"></i> Mark as paid</button>
                     </form>
                 </div>
+
+                <div class="card-dark p-4 mt-4" th:if="${orderFeedback != null}">
+                    <h6 class="text-gold mb-3"><i class="fa-solid fa-star me-2"></i>Delivery feedback</h6>
+                    <div class="mb-2">
+                        <span class="text-gold fs-5 fw-bold" th:text="${orderFeedback.stars}">5</span>
+                        <i class="fa-solid fa-star text-gold"></i>
+                        <span class="badge ms-2" th:classappend="${orderFeedback.unread} ? 'bg-warning text-dark' : 'bg-secondary'"
+                              th:text="${orderFeedback.unread} ? 'Unread' : 'Read'">Unread</span>
+                    </div>
+                    <p class="mb-2" th:if="${orderFeedback.comment}" th:text="${orderFeedback.comment}">Comment</p>
+                    <p class="mb-2 text-secondary" th:unless="${orderFeedback.comment}">No comment</p>
+                    <small class="text-secondary"
+                           th:text="${#temporals.format(orderFeedback.createdAt, 'dd MMM yyyy HH:mm')}">Date</small>
+                    <a th:href="@{/admin/feedback}" class="btn btn-sm btn-outline-warning w-100 mt-3">
+                        Open feedback page
+                    </a>
+                </div>
+                <div class="card-dark p-4 mt-4" th:if="${orderFeedback == null}">
+                    <h6 class="text-gold mb-2"><i class="fa-solid fa-star me-2"></i>Delivery feedback</h6>
+                    <p class="small text-secondary mb-0">No feedback has been submitted for this order.</p>
+                </div>
             </div>
         </div>
     </main>

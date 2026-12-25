@@ -30,7 +30,11 @@
                     <td><span th:replace="~{fragments/order-badges :: payment(${o.paymentStatus})}"></span></td>
                     <td><span th:replace="~{fragments/order-badges :: status(${o.status})}"></span></td>
                     <td class="text-end">
-                        <a th:href="@{/my-orders/{n}(n=${o.orderNumber})}" class="btn btn-sm btn-outline-warning">View</a></td>
+                        <a th:href="@{/my-orders/{n}(n=${o.orderNumber})}"
+                           class="btn btn-sm"
+                           th:classappend="${o.status.name() == 'DELIVERED' and !o.hasFeedback} ? 'btn-gold' : 'btn-outline-warning'"
+                           th:text="${o.status.name() == 'DELIVERED' and !o.hasFeedback} ? 'Rate delivery' : 'View'">View</a>
+                    </td>
                 </tr>
                 </tbody>
             </table>

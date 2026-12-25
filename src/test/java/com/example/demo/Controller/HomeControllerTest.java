@@ -43,6 +43,7 @@ class HomeControllerTest {
         SecondHandProductDtos.SecondHandProduct secondHandProduct = secondHandProduct();
         when(shopService.categories()).thenReturn(List.of());
         when(shopService.featuredProducts()).thenReturn(List.of(noImage, withImage));
+        when(shopService.popularProducts()).thenReturn(List.of(withImage));
         when(secondHandShopService.browse(isNull(), isNull(), isNull(), isNull(),
                 eq("newest"), eq(0), eq(4))).thenReturn(new PageImpl<>(List.of(secondHandProduct)));
         ExtendedModelMap model = new ExtendedModelMap();
@@ -51,6 +52,7 @@ class HomeControllerTest {
 
         assertEquals("shop/home", view);
         assertEquals(List.of(noImage, withImage), model.get("featuredProducts"));
+        assertEquals(List.of(withImage), model.get("popularProducts"));
         assertEquals(List.of(secondHandProduct), model.get("featuredSecondHandProducts"));
         assertEquals(withImage, model.get("heroProduct"));
     }

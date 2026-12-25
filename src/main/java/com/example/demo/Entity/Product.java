@@ -58,6 +58,9 @@ public class Product {
     @Column(nullable = false, length = 20)
     private ProductStatus status = ProductStatus.ACTIVE;
 
+    @Column(nullable = false, columnDefinition = "boolean not null default false")
+    private boolean pinned;
+
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductImage> images = new ArrayList<>();
 
@@ -96,6 +99,8 @@ public class Product {
     public void setMinStockAlert(int minStockAlert) { this.minStockAlert = minStockAlert; }
     public ProductStatus getStatus() { return status; }
     public void setStatus(ProductStatus status) { this.status = status; }
+    public boolean isPinned() { return pinned; }
+    public void setPinned(boolean pinned) { this.pinned = pinned; }
     public List<ProductImage> getImages() { return images; }
     public void setImages(List<ProductImage> images) { this.images = images; }
     public LocalDateTime getCreatedAt() { return createdAt; }

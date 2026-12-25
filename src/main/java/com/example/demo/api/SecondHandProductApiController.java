@@ -17,6 +17,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URI;
 import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/second-hand-products")
@@ -36,10 +38,11 @@ public class SecondHandProductApiController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<SecondHandProductDtos.SecondHandProduct> create(
             @Valid @RequestPart("product") SecondHandProductRequest request,
+            @RequestPart(value = "images", required = false) List<MultipartFile> images,
             @RequestPart(value = "image", required = false) MultipartFile image,
             Principal principal) {
         SecondHandProductDtos.SecondHandProduct created =
-                secondHandProductService.create(request, image, principal.getName());
+                    secondHandProductService.create(request, uploads(images, image), principal.getName());
         return ResponseEntity.created(URI.create(
                 "/api/admin/second-hand-products/" + created.productId())).body(created);
     }
@@ -48,8 +51,17 @@ public class SecondHandProductApiController {
     public SecondHandProductDtos.SecondHandProduct update(
             @PathVariable Long productId,
             @Valid @RequestPart("product") SecondHandProductRequest request,
+            @RequestPart(value = "images", required = false) List<MultipartFile> images,
             @RequestPart(value = "image", required = false) MultipartFile image,
             Principal principal) {
-        return secondHandProductService.update(productId, request, image, principal.getName());
+        return secondHandProductService.update(productId, request, uploads(images, image), principal.getName());
+    }
+
+    private static List<MultipartFile> uploads(List<MultipartFile> images, MultipartFile legacyImage) {
+        List<MultipartFile> uploads = images == null ? new ArrayList<>() : new ArrayList<>(images);
+        if (legacyImage != null && !legacyImage.isEmpty()) {
+            uploads.add(legacyImage);
+        }
+        return uploads;
     }
 }

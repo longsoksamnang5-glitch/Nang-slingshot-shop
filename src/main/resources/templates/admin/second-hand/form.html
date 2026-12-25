@@ -94,12 +94,39 @@
                     <input id="originalPrice" th:field="*{originalPrice}" type="number" min="0" step="0.01" class="form-control form-control-dark">
                     <div class="field-error" th:errors="*{originalPrice}"></div>
                 </div>
-                <div class="col-12 col-md-4">
-                    <label for="image" class="form-label">Main photo (optional, max 5 MB)</label>
-                    <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-dark">
-                    <div th:if="${form.currentImageUrl != null}" class="mt-2">
-                        <img th:src="${form.currentImageUrl}" alt="Current product photo" class="admin-second-hand-thumb">
+                <div class="col-12">
+                    <label for="images" class="form-label">Photos <span class="text-danger">*</span></label>
+                    <p class="small text-secondary mb-2">
+                        Upload 3–8 JPG, PNG or WebP photos, up to 5 MB each. Show the front, back, and any scratches or damage.
+                        On a phone, choose photos from your gallery or camera.
+                    </p>
+                    <input id="images" name="images" type="file" accept="image/jpeg,image/png,image/webp"
+                           multiple class="form-control form-control-dark">
+                    <div class="d-flex flex-wrap justify-content-between gap-2 mt-2">
+                        <span id="photo-count" class="small text-secondary" aria-live="polite">0/3 photos</span>
+                        <span id="photo-validation" class="small text-danger" role="status" hidden>
+                            Keep or upload at least 3 photos and no more than 8.
+                        </span>
                     </div>
+                    <div id="existing-photos" class="second-hand-photo-grid mt-3" th:if="${!#lists.isEmpty(existingPhotos)}">
+                        <div class="second-hand-photo-tile existing-photo"
+                             th:each="photo : ${existingPhotos}" th:attr="data-photo-id=${photo.id}">
+                            <img th:src="${photo.imageUrl}" alt="Existing item photo">
+                            <button type="button" class="btn btn-sm btn-outline-danger photo-remove"
+                                    aria-label="Remove this photo">Remove</button>
+                            <label class="cover-choice">
+                                <input type="radio" th:field="*{coverPhoto}"
+                                       th:value="|existing-${photo.id}|" aria-label="Use as cover photo">
+                                Cover photo
+                            </label>
+                            <label class="keep-choice">
+                                <input type="checkbox" th:field="*{keepImageIds}" th:value="${photo.id}">
+                                Keep photo
+                            </label>
+                            <span class="badge bg-warning text-dark current-cover" th:if="${photo.cover}">Current cover</span>
+                        </div>
+                    </div>
+                    <div id="new-photo-previews" class="second-hand-photo-grid mt-3"></div>
                 </div>
                 <div class="col-12" th:if="${editMode}">
                     <div class="alert alert-secondary mb-0">Current stock: <strong th:text="${form.currentStock}">0</strong>. Use the Stock In page to add or change inventory.</div>

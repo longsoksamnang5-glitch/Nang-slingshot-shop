@@ -2,6 +2,7 @@ package com.example.demo.Repository;
 
 import com.example.demo.Entity.Product;
 import com.example.demo.enums.ProductStatus;
+import com.example.demo.dto.RankedShopProductRow;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -105,6 +106,72 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                                        @Param("categoryId") long categoryId,
                                        @Param("status") ProductStatus status,
                                        Pageable pageable);
+
+    @Query(value = """
+            select p.id as id, p.name as name, p.sku as sku,
+                   c.id as categoryId, c.name as categoryName, p.description as description,
+                   p.selling_price as price, p.stock_quantity as stock,
+                   p.min_stock_alert as minStockAlert,
+                   (select pi.image_url from product_images pi
+                    where pi.product_id = p.id
+                    order by pi.main_image desc, pi.id asc limit 1) as imageUrl,
+                   coalesce(s.popular_units, 0) as popularUnits,
+                   coalesce(s.all_time_units, 0) as allTimeUnits,
+                   p.pinned as pinned
+            from products p
+            join categories c on c.id = p.category_id
+            left join (
+                select oi.product_id,
+                       sum(oi.quantity) as all_time_units,
+                       sum(case when o.created_at >= :since then oi.quantity else 0 end) as popular_units
+                from order_items oi
+                join orders o on o.id = oi.order_id
+                where o.status <> 'CANCELLED'
+                  and not exists (
+                      select 1 from payments refunded
+                      where refunded.order_id = o.id and refunded.status = 'REFUNDED')
+                  and (o.status = 'DELIVERED' or exists (
+                      select 1 from payments paid
+                      where paid.order_id = o.id and paid.status = 'PAID'))
+                group by oi.product_id
+            ) s on s.product_id = p.id
+            where p.status = 'ACTIVE'
+              and (:categoryId = 0 or p.category_id = :categoryId)
+              and (:keyword = ''
+                   or lower(p.name) like lower(concat('%', :keyword, '%'))
+                   or lower(p.sku) like lower(concat('%', :keyword, '%')))
+              and not exists (
+                  select d.id from product_listing_details d
+                  where d.product_id = p.id and d.listing_type = 'SECOND_HAND')
+            order by case when p.stock_quantity > 0 then 0 else 1 end asc,
+                     case when :sort = 'popular' and p.pinned = 1 then 0 else 1 end asc,
+                     case when :sort = 'popular' then coalesce(s.popular_units, 0) else 0 end desc,
+                     case when :sort = 'popular' then coalesce(s.all_time_units, 0) else 0 end desc,
+                     case when :sort in ('popular', 'newest') then p.created_at else null end desc,
+                     case when :sort = 'name' then p.name else null end asc,
+                     case when :sort = 'price-low' then p.selling_price else null end asc,
+                     case when :sort = 'price-high' then p.selling_price else null end desc,
+                     case when :sort in ('name', 'price-low') then p.id else null end asc,
+                     case when :sort in ('popular', 'newest', 'price-high') then p.id else null end desc
+            """,
+            countQuery = """
+            select count(*)
+            from products p
+            where p.status = 'ACTIVE'
+              and (:categoryId = 0 or p.category_id = :categoryId)
+              and (:keyword = ''
+                   or lower(p.name) like lower(concat('%', :keyword, '%'))
+                   or lower(p.sku) like lower(concat('%', :keyword, '%')))
+              and not exists (
+                  select d.id from product_listing_details d
+                  where d.product_id = p.id and d.listing_type = 'SECOND_HAND')
+            """,
+            nativeQuery = true)
+    Page<RankedShopProductRow> searchRankedActiveProducts(@Param("keyword") String keyword,
+                                                          @Param("categoryId") long categoryId,
+                                                          @Param("since") java.time.LocalDateTime since,
+                                                          @Param("sort") String sort,
+                                                          Pageable pageable);
 
     /** Loads the product and locks its row until the transaction ends. Used for every stock change. */
     @Query(value = "select p.* from products p where p.id = :id for update", nativeQuery = true)

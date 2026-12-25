@@ -98,7 +98,10 @@ public class SecurityConfig {
                 }
                 boolean protectedAuctionWrite = "POST".equalsIgnoreCase(request.getMethod())
                         && path.matches("/api/(auctions/[^/]+/(bids|proxy-maximum)|auction-winners/[^/]+/purchase)");
-                return !protectedAuctionWrite;
+                boolean protectedSecondHandWrite = path.matches("/api/admin/second-hand-products(?:/[^/]+)?")
+                        && ("POST".equalsIgnoreCase(request.getMethod())
+                        || "PUT".equalsIgnoreCase(request.getMethod()));
+                return !protectedAuctionWrite && !protectedSecondHandWrite;
             }))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/uploads/**").permitAll()
@@ -133,6 +136,7 @@ public class SecurityConfig {
                 .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/orders/**").authenticated()
                 // Admin-only areas
                 .requestMatchers("/admin/users/**", "/admin/settings/**").hasRole("ADMIN")
+                .requestMatchers("/admin/feedback/**").hasRole("ADMIN")
                 // Everything else in the dashboard: Admin or Staff
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "STAFF")
                 .requestMatchers("/api/**").authenticated()

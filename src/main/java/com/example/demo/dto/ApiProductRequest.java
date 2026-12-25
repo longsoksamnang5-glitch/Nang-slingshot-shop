@@ -44,6 +44,8 @@ public class ApiProductRequest {
     @NotNull(message = "Status is required")
     private Boolean status;
 
+    private Boolean pinned;
+
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public String getSku() { return sku; }
@@ -60,4 +62,6 @@ public class ApiProductRequest {
     public void setMinStockAlert(Integer minStockAlert) { this.minStockAlert = minStockAlert; }
     public Boolean getStatus() { return status; }
     public void setStatus(Boolean status) { this.status = status; }
+    public Boolean getPinned() { return pinned; }
+    public void setPinned(Boolean pinned) { this.pinned = pinned; }
 }

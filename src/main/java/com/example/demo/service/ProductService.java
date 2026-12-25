@@ -184,6 +184,9 @@ public class ProductService {
         p.setCostPrice(f.getCostPrice());
         p.setMinStockAlert(f.getMinStockAlert());
         p.setStatus(f.getStatus());
+        if (f.getPinned() != null) {
+            p.setPinned(f.getPinned());
+        }
     }
 
     private static void addImage(Product product, String url) {
@@ -206,7 +209,7 @@ public class ProductService {
         return new ProductListItem(
                 p.getId(), p.getName(), p.getSku(), p.getCategory().getName(),
                 p.getSellingPrice(), p.getCostPrice(), p.getStockQuantity(), p.getMinStockAlert(),
-                p.getStatus(), mainImageUrl(p), p.isLowStock(), p.isOutOfStock());
+                p.getStatus(), mainImageUrl(p), p.isLowStock(), p.isOutOfStock(), p.isPinned());
     }
 
     private ProductForm toForm(Product p) {
@@ -219,6 +222,7 @@ public class ProductService {
         f.setCostPrice(p.getCostPrice());
         f.setMinStockAlert(p.getMinStockAlert());
         f.setStatus(p.getStatus());
+        f.setPinned(p.isPinned());
         f.setCurrentImageUrl(mainImageUrl(p));
         f.setCurrentStock(p.getStockQuantity());
         return f;

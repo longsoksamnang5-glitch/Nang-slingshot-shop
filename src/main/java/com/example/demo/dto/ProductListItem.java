@@ -16,5 +16,14 @@ public record ProductListItem(
         ProductStatus status,
         String imageUrl,
         boolean lowStock,
-        boolean outOfStock) {
+        boolean outOfStock,
+        boolean pinned) {
+
+    public ProductListItem(Long id, String name, String sku, String categoryName,
+                           BigDecimal sellingPrice, BigDecimal costPrice, int stockQuantity,
+                           int minStockAlert, ProductStatus status, String imageUrl,
+                           boolean lowStock, boolean outOfStock) {
+        this(id, name, sku, categoryName, sellingPrice, costPrice, stockQuantity,
+                minStockAlert, status, imageUrl, lowStock, outOfStock, false);
+    }
 }

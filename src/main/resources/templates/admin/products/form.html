@@ -52,6 +52,13 @@
                                     <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
                                 </select>
                             </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input id="pinned" type="checkbox" th:field="*{pinned}" class="form-check-input">
+                                    <label for="pinned" class="form-check-label">Pin to the front of Popular products</label>
+                                </div>
+                                <small class="text-secondary">Pinned products appear first while in stock.</small>
+                            </div>
 
                             <div class="col-12 col-md-4">
                                 <label for="sellingPrice" class="form-label">Selling price ($) *</label>

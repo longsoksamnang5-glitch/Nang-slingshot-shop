@@ -23,5 +23,7 @@ public record MyOrderDetail(
         BigDecimal totalAmount,
         List<OrderItemView> items,
         boolean canCancel,
-        boolean awaitingPayment) {
+        boolean awaitingPayment,
+        boolean canMarkReceived,
+        DeliveryFeedbackView feedback) {
 }

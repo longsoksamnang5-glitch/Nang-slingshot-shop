@@ -11,6 +11,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 public class SecondHandProductForm {
 
@@ -54,6 +56,8 @@ public class SecondHandProductForm {
     private BigDecimal originalPrice;
     private String currentImageUrl;
     private int currentStock;
+    private List<Long> keepImageIds = new ArrayList<>();
+    private String coverPhoto;
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
@@ -87,4 +91,10 @@ public class SecondHandProductForm {
     public void setCurrentImageUrl(String currentImageUrl) { this.currentImageUrl = currentImageUrl; }
     public int getCurrentStock() { return currentStock; }
     public void setCurrentStock(int currentStock) { this.currentStock = currentStock; }
+    public List<Long> getKeepImageIds() { return keepImageIds; }
+    public void setKeepImageIds(List<Long> keepImageIds) {
+        this.keepImageIds = keepImageIds == null ? new ArrayList<>() : new ArrayList<>(keepImageIds);
+    }
+    public String getCoverPhoto() { return coverPhoto; }
+    public void setCoverPhoto(String coverPhoto) { this.coverPhoto = coverPhoto; }
 }

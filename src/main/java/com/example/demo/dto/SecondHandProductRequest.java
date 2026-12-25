@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public record SecondHandProductRequest(
         @NotNull(message = "Product details are required")
@@ -28,7 +29,9 @@ public record SecondHandProductRequest(
         Integer yearBought,
         @DecimalMin(value = "0.00", message = "Original price cannot be negative")
         @Digits(integer = 10, fraction = 2, message = "Use at most 2 decimal places")
-        BigDecimal originalPrice
+        BigDecimal originalPrice,
+        List<Long> keepImageIds,
+        String coverPhoto
 ) {
     public record Product(
             @NotBlank(message = "Product name is required")

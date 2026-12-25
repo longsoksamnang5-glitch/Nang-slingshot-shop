@@ -2,6 +2,7 @@ package com.example.demo.Controller;
 
 import com.example.demo.service.DashboardService;
 import com.example.demo.service.ReportService;
+import com.example.demo.service.OrderFeedbackService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,10 +15,13 @@ public class AdminDashboardController {
 
     private final DashboardService dashboardService;
     private final ReportService reportService;
+    private final OrderFeedbackService feedbackService;
 
-    public AdminDashboardController(DashboardService dashboardService, ReportService reportService) {
+    public AdminDashboardController(DashboardService dashboardService, ReportService reportService,
+                                    OrderFeedbackService feedbackService) {
         this.dashboardService = dashboardService;
         this.reportService = reportService;
+        this.feedbackService = feedbackService;
     }
 
     @GetMapping({"/admin", "/admin/dashboard"})
@@ -27,6 +31,7 @@ public class AdminDashboardController {
         model.addAttribute("stats", dashboardService.getStats());
         model.addAttribute("recentOrders", dashboardService.getRecentOrders());
         model.addAttribute("recentActivities", dashboardService.getRecentActivities());
+        model.addAttribute("latestFeedback", feedbackService.latest(5));
         model.addAttribute("today", today);
         model.addAttribute("todayReport", reportService.build(today, today, 0));
 

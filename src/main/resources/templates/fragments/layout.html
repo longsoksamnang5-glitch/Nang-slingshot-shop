@@ -41,6 +41,12 @@
             <i class="fa-solid fa-circle-arrow-up"></i> Stock Out</a></li>
         <li><a th:href="@{/admin/orders}" th:classappend="${active == 'orders'} ? 'active'">
             <i class="fa-solid fa-cart-shopping"></i> Orders</a></li>
+        <li th:if="${isAdmin}"><a th:href="@{/admin/feedback}" th:classappend="${active == 'feedback'} ? 'active'">
+            <i class="fa-solid fa-star"></i>
+            <span class="flex-grow-1">Feedback</span>
+            <span th:if="${feedbackUnreadCount != null and feedbackUnreadCount > 0}"
+                  class="badge rounded-pill bg-danger" th:text="${feedbackUnreadCount}">0</span>
+        </a></li>
         <li><a th:href="@{/admin/payments}" th:classappend="${active == 'payments'} ? 'active'">
             <i class="fa-solid fa-credit-card"></i> Payments</a></li>
         <li><a th:href="@{/admin/customers}" th:classappend="${active == 'customers'} ? 'active'">

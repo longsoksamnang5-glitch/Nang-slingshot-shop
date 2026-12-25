@@ -401,6 +401,45 @@ body {
     color: #d4a017;
 }
 
+.delivery-rating {
+    border: 0;
+}
+.star-options {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 0.15rem;
+}
+.star-options input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+.star-options label {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    color: #777b89;
+    cursor: pointer;
+    font-size: 1.65rem;
+}
+.star-options label:hover,
+.star-options label:hover ~ label,
+.star-options input:checked ~ label {
+    color: #d4a017;
+}
+.star-options input:focus-visible + label {
+    outline: 3px solid rgba(212, 160, 23, 0.55);
+    outline-offset: 2px;
+    border-radius: 0.35rem;
+}
+.display-stars {
+    font-size: 1.35rem;
+    letter-spacing: 0.08rem;
+}
+
 .contact-side-card {
     background:
         radial-gradient(circle at 100% 0, rgba(212, 160, 23, 0.12), transparent 18rem),
